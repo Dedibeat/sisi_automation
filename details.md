@@ -286,3 +286,15 @@ Real findings from the plan:
 - ICSI464 only Khovd group (orgtype 22) — campus warning
 - LING100: 2 parallel groups — Ганбаатар (Пүрэв/Лхагва) vs Эрдэнэ-Очир (Баасан/Пүрэв)
 - INTE301: no schedule yet
+
+## Session 10 — 2026-08-09 (Dashboard Planner tab)
+
+Added visual Planner tab to dashboard.py:
+- `/api/planner` endpoint (cached 60s) — group data per course
+  (teacher/room/time/capacity joined from dispatcher + topMenus)
+- Click group cards to select/deselect → conflicts recompute live in JS
+- 🎯 Auto-recommend = same conflict-minimizing search as plan_groups.py (JS port)
+- Weekly timetable grid updates live; conflict count + per-course breakdown
+- Mass-lecture day picker (FNDP100 choose your day)
+- Verified: toggle ICSI265 → conflicts 6↔4; autoPick selects 6 groups w/ 6 conflicts
+- Dashboard restarted on :8666 (alive)
