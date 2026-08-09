@@ -142,3 +142,42 @@ stud-sisi.num.edu.mn → redirect → auth.num.edu.mn/oauth2/OAuth/Authorize
 
 **Plan:** build "SISi Prep" — pre-window planning assistant
 - Data sources: cache dispatcher + GraphQL (both verified)
+
+## Session 5 — 2026-08-09 (FULL TOOLSET BUILT 🎉)
+
+### Shipped (all tested working, committed 2f50d54)
+
+**`sisiprep.py`** — planning/competition analyzer
+- Pulls plan, courseStatistic, schedules, fees, balance, credit progress
+- Ranks courses by competition: ICSI311 141.7 🔴, LING100 130.8 🔴, INTE301 117.6 🔴, ICSI464 96 🔴, ICSI310 38 🟠, FNDP100 30 🟠, ICSI265 13.3 🟢
+- Outputs sisiprep_report.html + sisiprep_data.json
+
+**`sisi_bot.py`** — auto-selector (THE main event)
+- --monitor: polls selection window, fires selection plan when open
+- Replicates exact SPA payloads: crequest {CourseID,FK_curID,huvaariud,sih,groupid} + mrequest courseconfirm
+- Best-group logic: orgtype match → free seats (ch<cnt) → no time conflicts
+- Safety: never confirms charge>0 courses unless --pay-ok; dry-run default; bot.log audit; desktop notify
+- Auto-reloads token when auth_data.json changes
+
+**`dashboard.py`** — live web dashboard @ localhost:8666
+- /api/status (window+courses+competition), /api/select, /api/monitor, /api/log
+- Dark theme, one-click arm/select buttons
+
+**`refresh_auth.py`** — SSO silent token refresh
+- KEY DISCOVERY: tokens are 8h lifetime (expires_in=28800), NOT 1 year!
+- SSO silent re-auth verified: authorize URL → signin.html#access_token (no login if browser session alive)
+- Pure-requests re-auth FAILS (TLS fingerprint/cookie binding) — browser needed
+- Verified: fresh token captured + saved + verified vs /Me
+
+**`run_bot.sh`** — persistent monitor with auto-restart
+
+### Key facts
+- Token expiry: 8h rotating; last refresh 14:23 local (expires ~22:23)
+- auth.num.edu.mn cookies: AUTH_SessionId + userid (browser-bound)
+- Current selection: CLOSED; all ICSI311 groups FULL (78/78, 52/52, 26/26)
+- Credit progress: Мэргэжлийн суурь 18/18 ✅, Ерөнхий суурь 27/31, Мэргэших 36/57, Чөлөөт сонголт 12/15
+
+### Next steps (for next session)
+1. When window opens: run `python3 sisi_bot.py --monitor` (or dashboard arm button)
+2. If token expired: `python3 refresh_auth.py` (paste redirected URL)
+3. Optional: schedule run_bot.sh via cron for 24/7
