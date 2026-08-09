@@ -1,0 +1,836 @@
+[
+  {
+    "courseid": 26013,
+    "subjectid": "ICSI311",
+    "subjectm": "Өгөгдлийн сангийн систем",
+    "credit": 3,
+    "studOrgtype": 8,
+    "comp": 141.7,
+    "stats": {
+      "capacity": 30,
+      "plannedCount": 125,
+      "scheduledCount": 145,
+      "chosenCount": 0,
+      "isTandalt": false
+    },
+    "groups": [
+      {
+        "gid": 0,
+        "tdesc": "Бүлэглээгүй",
+        "slots": [
+          {
+            "hid": 221735,
+            "type": "Лекц",
+            "day": "Пүрэв",
+            "time": "15:05-16:45",
+            "room": "Ховд сургуулийн хичээлийн 1-р байр-208b",
+            "teacher": null,
+            "cnt": 15,
+            "ch": 15,
+            "free": 0,
+            "orgtype": 22
+          },
+          {
+            "hid": 221736,
+            "type": "Лаборатори",
+            "day": "Пүрэв",
+            "time": "16:45-18:25",
+            "room": "Ховд сургуулийн хичээлийн 1-р байр-208b",
+            "teacher": null,
+            "cnt": 15,
+            "ch": 15,
+            "free": 0,
+            "orgtype": 22
+          }
+        ],
+        "orgtype": 22,
+        "free": 0
+      },
+      {
+        "gid": 35554,
+        "tdesc": "Нөхцөлт",
+        "slots": [
+          {
+            "hid": 221474,
+            "type": "Лекц",
+            "day": "Мягмар",
+            "time": "14:20-15:50",
+            "room": "Хич-7, 207 тоот",
+            "teacher": "Б.Аззаяа",
+            "cnt": 78,
+            "ch": 78,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 221478,
+            "type": "Лаборатори",
+            "day": "Мягмар",
+            "time": "16:00-18:25",
+            "room": "Хич-8, 405 тоот",
+            "teacher": "Б.Аззаяа",
+            "cnt": 26,
+            "ch": 26,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 221484,
+            "type": "Лаборатори",
+            "day": "Лхагва",
+            "time": "09:20-11:45",
+            "room": "Хич-8, 208 тоот",
+            "teacher": "Б.Аззаяа",
+            "cnt": 26,
+            "ch": 26,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 221487,
+            "type": "Лаборатори",
+            "day": "Лхагва",
+            "time": "11:45-14:10",
+            "room": "Хич-8, 405 тоот",
+            "teacher": "Б.Аззаяа",
+            "cnt": 26,
+            "ch": 26,
+            "free": 0,
+            "orgtype": 8
+          }
+        ],
+        "orgtype": 8,
+        "free": 0
+      },
+      {
+        "gid": 35555,
+        "tdesc": "Нөхцөлт",
+        "slots": [
+          {
+            "hid": 221495,
+            "type": "Лекц",
+            "day": "Лхагва",
+            "time": "12:40-14:10",
+            "room": "Хич-7, 209 тоот",
+            "teacher": "Н.Даваасүрэн",
+            "cnt": 52,
+            "ch": 52,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 221496,
+            "type": "Лаборатори",
+            "day": "Лхагва",
+            "time": "14:20-16:45",
+            "room": "Хич-8, 302 тоот",
+            "teacher": "Н.Даваасүрэн",
+            "cnt": 26,
+            "ch": 26,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 221497,
+            "type": "Лаборатори",
+            "day": "Баасан",
+            "time": "08:25-10:50",
+            "room": "Хич-8, 302 тоот",
+            "teacher": "Н.Даваасүрэн",
+            "cnt": 26,
+            "ch": 26,
+            "free": 0,
+            "orgtype": 8
+          }
+        ],
+        "orgtype": 8,
+        "free": 0
+      }
+    ],
+    "pick": {
+      "gid": 35554,
+      "tdesc": "Нөхцөлт",
+      "slots": [
+        {
+          "hid": 221474,
+          "type": "Лекц",
+          "day": "Мягмар",
+          "time": "14:20-15:50",
+          "room": "Хич-7, 207 тоот",
+          "teacher": "Б.Аззаяа",
+          "cnt": 78,
+          "ch": 78,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 221478,
+          "type": "Лаборатори",
+          "day": "Мягмар",
+          "time": "16:00-18:25",
+          "room": "Хич-8, 405 тоот",
+          "teacher": "Б.Аззаяа",
+          "cnt": 26,
+          "ch": 26,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 221484,
+          "type": "Лаборатори",
+          "day": "Лхагва",
+          "time": "09:20-11:45",
+          "room": "Хич-8, 208 тоот",
+          "teacher": "Б.Аззаяа",
+          "cnt": 26,
+          "ch": 26,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 221487,
+          "type": "Лаборатори",
+          "day": "Лхагва",
+          "time": "11:45-14:10",
+          "room": "Хич-8, 405 тоот",
+          "teacher": "Б.Аззаяа",
+          "cnt": 26,
+          "ch": 26,
+          "free": 0,
+          "orgtype": 8
+        }
+      ],
+      "orgtype": 8,
+      "free": 0
+    },
+    "conflicts": [
+      {
+        "hid": 221474,
+        "type": "Лекц",
+        "day": "Мягмар",
+        "time": "14:20-15:50",
+        "room": "Хич-7, 207 тоот",
+        "teacher": "Б.Аззаяа",
+        "cnt": 78,
+        "ch": 78,
+        "free": 0,
+        "orgtype": 8
+      }
+    ],
+    "chosen_day": null,
+    "campus_warning": null
+  },
+  {
+    "courseid": 39581,
+    "subjectid": "LING100",
+    "subjectm": "Хэл шинжлэлийн үндэс (Ерөнхий суурь)",
+    "credit": 3,
+    "studOrgtype": 8,
+    "comp": 130.8,
+    "stats": {
+      "capacity": 25,
+      "plannedCount": 77,
+      "scheduledCount": 240,
+      "chosenCount": 0,
+      "isTandalt": false
+    },
+    "groups": [
+      {
+        "gid": 35280,
+        "tdesc": "Зэрэгцээ",
+        "slots": [
+          {
+            "hid": 220187,
+            "type": "Лекц",
+            "day": "Пүрэв",
+            "time": "09:20-10:50",
+            "room": "Хич-2, 343 тоот",
+            "teacher": "Ж.Ганбаатар",
+            "cnt": 120,
+            "ch": 120,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 220188,
+            "type": "Лекц",
+            "day": "Лхагва",
+            "time": "16:00-17:30",
+            "room": "Хич-2, 343 тоот",
+            "teacher": "Ж.Ганбаатар",
+            "cnt": 120,
+            "ch": 120,
+            "free": 0,
+            "orgtype": 8
+          }
+        ],
+        "orgtype": 8,
+        "free": 0
+      },
+      {
+        "gid": 35281,
+        "tdesc": "Зэрэгцээ",
+        "slots": [
+          {
+            "hid": 220185,
+            "type": "Лекц",
+            "day": "Баасан",
+            "time": "11:00-12:30",
+            "room": "Хич-2, 343 тоот",
+            "teacher": "Т.Эрдэнэ-Очир",
+            "cnt": 120,
+            "ch": 120,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 220186,
+            "type": "Лекц",
+            "day": "Пүрэв",
+            "time": "09:20-10:50",
+            "room": "Хич-2, 343 тоот",
+            "teacher": "Т.Эрдэнэ-Очир",
+            "cnt": 120,
+            "ch": 120,
+            "free": 0,
+            "orgtype": 8
+          }
+        ],
+        "orgtype": 8,
+        "free": 0
+      }
+    ],
+    "pick": {
+      "gid": 35281,
+      "tdesc": "Зэрэгцээ",
+      "slots": [
+        {
+          "hid": 220185,
+          "type": "Лекц",
+          "day": "Баасан",
+          "time": "11:00-12:30",
+          "room": "Хич-2, 343 тоот",
+          "teacher": "Т.Эрдэнэ-Очир",
+          "cnt": 120,
+          "ch": 120,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 220186,
+          "type": "Лекц",
+          "day": "Пүрэв",
+          "time": "09:20-10:50",
+          "room": "Хич-2, 343 тоот",
+          "teacher": "Т.Эрдэнэ-Очир",
+          "cnt": 120,
+          "ch": 120,
+          "free": 0,
+          "orgtype": 8
+        }
+      ],
+      "orgtype": 8,
+      "free": 0
+    },
+    "conflicts": [],
+    "chosen_day": [
+      "Баасан",
+      "11:00-12:30"
+    ],
+    "campus_warning": null
+  },
+  {
+    "courseid": 38124,
+    "subjectid": "INTE301",
+    "subjectm": "Үйлдвэрлэлийн дадлага",
+    "credit": 3,
+    "studOrgtype": 8,
+    "comp": 117.6,
+    "stats": {
+      "capacity": 25,
+      "plannedCount": 44,
+      "scheduledCount": 0,
+      "chosenCount": 0,
+      "isTandalt": false
+    },
+    "groups": [],
+    "pick": null,
+    "conflicts": [],
+    "chosen_day": null,
+    "campus_warning": null
+  },
+  {
+    "courseid": 26042,
+    "subjectid": "ICSI464",
+    "subjectm": "Зэрэгцээ тооцоолол",
+    "credit": 3,
+    "studOrgtype": 8,
+    "comp": 96.0,
+    "stats": {
+      "capacity": 25,
+      "plannedCount": 30,
+      "scheduledCount": 20,
+      "chosenCount": 0,
+      "isTandalt": false
+    },
+    "groups": [
+      {
+        "gid": 0,
+        "tdesc": "Бүлэглээгүй",
+        "slots": [
+          {
+            "hid": 221743,
+            "type": "Лекц",
+            "day": "Лхагва",
+            "time": "11:45-13:25",
+            "room": "Ховд сургуулийн хичээлийн 1-р байр-205",
+            "teacher": null,
+            "cnt": 20,
+            "ch": 20,
+            "free": 0,
+            "orgtype": 22
+          },
+          {
+            "hid": 221745,
+            "type": "Семинар",
+            "day": "Лхагва",
+            "time": "13:25-15:05",
+            "room": "Ховд сургуулийн хичээлийн 1-р байр-205",
+            "teacher": null,
+            "cnt": 20,
+            "ch": 20,
+            "free": 0,
+            "orgtype": 22
+          }
+        ],
+        "orgtype": 22,
+        "free": 0
+      }
+    ],
+    "pick": {
+      "gid": 0,
+      "tdesc": "Бүлэглээгүй",
+      "slots": [
+        {
+          "hid": 221743,
+          "type": "Лекц",
+          "day": "Лхагва",
+          "time": "11:45-13:25",
+          "room": "Ховд сургуулийн хичээлийн 1-р байр-205",
+          "teacher": null,
+          "cnt": 20,
+          "ch": 20,
+          "free": 0,
+          "orgtype": 22
+        },
+        {
+          "hid": 221745,
+          "type": "Семинар",
+          "day": "Лхагва",
+          "time": "13:25-15:05",
+          "room": "Ховд сургуулийн хичээлийн 1-р байр-205",
+          "teacher": null,
+          "cnt": 20,
+          "ch": 20,
+          "free": 0,
+          "orgtype": 22
+        }
+      ],
+      "orgtype": 22,
+      "free": 0
+    },
+    "conflicts": [
+      {
+        "hid": 221743,
+        "type": "Лекц",
+        "day": "Лхагва",
+        "time": "11:45-13:25",
+        "room": "Ховд сургуулийн хичээлийн 1-р байр-205",
+        "teacher": null,
+        "cnt": 20,
+        "ch": 20,
+        "free": 0,
+        "orgtype": 22
+      }
+    ],
+    "chosen_day": null,
+    "campus_warning": "⚠ no group at your campus (orgtype 8) — only {22} available; course may be at another campus"
+  },
+  {
+    "courseid": 26017,
+    "subjectid": "ICSI310",
+    "subjectm": "Биоинформатикийн үндэс",
+    "credit": 3,
+    "studOrgtype": 8,
+    "comp": 38.0,
+    "stats": {
+      "capacity": 20,
+      "plannedCount": 19,
+      "scheduledCount": 25,
+      "chosenCount": 0,
+      "isTandalt": false
+    },
+    "groups": [
+      {
+        "gid": 0,
+        "tdesc": "Бүлэглээгүй",
+        "slots": [
+          {
+            "hid": 222437,
+            "type": "Лекц",
+            "day": "Лхагва",
+            "time": "11:00-12:30",
+            "room": "Хич-7, 209 тоот",
+            "teacher": "Б.Мижиддорж",
+            "cnt": 25,
+            "ch": 25,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 222439,
+            "type": "Лаборатори",
+            "day": "Лхагва",
+            "time": "12:40-15:05",
+            "room": "Хич-8, 207 тоот",
+            "teacher": "Б.Мижиддорж",
+            "cnt": 25,
+            "ch": 25,
+            "free": 0,
+            "orgtype": 8
+          }
+        ],
+        "orgtype": 8,
+        "free": 0
+      }
+    ],
+    "pick": {
+      "gid": 0,
+      "tdesc": "Бүлэглээгүй",
+      "slots": [
+        {
+          "hid": 222437,
+          "type": "Лекц",
+          "day": "Лхагва",
+          "time": "11:00-12:30",
+          "room": "Хич-7, 209 тоот",
+          "teacher": "Б.Мижиддорж",
+          "cnt": 25,
+          "ch": 25,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 222439,
+          "type": "Лаборатори",
+          "day": "Лхагва",
+          "time": "12:40-15:05",
+          "room": "Хич-8, 207 тоот",
+          "teacher": "Б.Мижиддорж",
+          "cnt": 25,
+          "ch": 25,
+          "free": 0,
+          "orgtype": 8
+        }
+      ],
+      "orgtype": 8,
+      "free": 0
+    },
+    "conflicts": [
+      {
+        "hid": 222437,
+        "type": "Лекц",
+        "day": "Лхагва",
+        "time": "11:00-12:30",
+        "room": "Хич-7, 209 тоот",
+        "teacher": "Б.Мижиддорж",
+        "cnt": 25,
+        "ch": 25,
+        "free": 0,
+        "orgtype": 8
+      }
+    ],
+    "chosen_day": null,
+    "campus_warning": null
+  },
+  {
+    "courseid": 9783,
+    "subjectid": "FNDP100",
+    "subjectm": "Гамшгаас хамгаалах менежментийн үндэс (Ерөнхий суурь)",
+    "credit": 1,
+    "studOrgtype": 8,
+    "comp": 30.0,
+    "stats": {
+      "capacity": 1925,
+      "plannedCount": 1445,
+      "scheduledCount": 2000,
+      "chosenCount": 0,
+      "isTandalt": false
+    },
+    "groups": [
+      {
+        "gid": 0,
+        "tdesc": "Бүлэглээгүй",
+        "slots": [
+          {
+            "hid": 218574,
+            "type": "Лекц",
+            "day": "Мягмар",
+            "time": "17:40-19:10",
+            "room": "Хич-7, 114 тоот",
+            "teacher": "Т.Лувсандагва",
+            "cnt": 200,
+            "ch": 200,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 218582,
+            "type": "Лекц",
+            "day": "Лхагва",
+            "time": "17:40-19:10",
+            "room": "Хич-7, 114 тоот",
+            "teacher": "Т.Лувсандагва",
+            "cnt": 200,
+            "ch": 200,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 218589,
+            "type": "Лекц",
+            "day": "Пүрэв",
+            "time": "17:40-19:10",
+            "room": "Хич-7, 114 тоот",
+            "teacher": "Т.Лувсандагва",
+            "cnt": 200,
+            "ch": 200,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 218592,
+            "type": "Лекц",
+            "day": "Баасан",
+            "time": "17:40-19:10",
+            "room": "Хич-7, 114 тоот",
+            "teacher": "Т.Лувсандагва",
+            "cnt": 200,
+            "ch": 200,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 218598,
+            "type": "Лекц",
+            "day": "Даваа",
+            "time": "17:40-19:10",
+            "room": "Хич-7, 114 тоот",
+            "teacher": "Т.Лувсандагва",
+            "cnt": 200,
+            "ch": 200,
+            "free": 0,
+            "orgtype": 8
+          }
+        ],
+        "orgtype": 8,
+        "free": 0
+      }
+    ],
+    "pick": {
+      "gid": 0,
+      "tdesc": "Бүлэглээгүй",
+      "slots": [
+        {
+          "hid": 218574,
+          "type": "Лекц",
+          "day": "Мягмар",
+          "time": "17:40-19:10",
+          "room": "Хич-7, 114 тоот",
+          "teacher": "Т.Лувсандагва",
+          "cnt": 200,
+          "ch": 200,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 218582,
+          "type": "Лекц",
+          "day": "Лхагва",
+          "time": "17:40-19:10",
+          "room": "Хич-7, 114 тоот",
+          "teacher": "Т.Лувсандагва",
+          "cnt": 200,
+          "ch": 200,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 218589,
+          "type": "Лекц",
+          "day": "Пүрэв",
+          "time": "17:40-19:10",
+          "room": "Хич-7, 114 тоот",
+          "teacher": "Т.Лувсандагва",
+          "cnt": 200,
+          "ch": 200,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 218592,
+          "type": "Лекц",
+          "day": "Баасан",
+          "time": "17:40-19:10",
+          "room": "Хич-7, 114 тоот",
+          "teacher": "Т.Лувсандагва",
+          "cnt": 200,
+          "ch": 200,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 218598,
+          "type": "Лекц",
+          "day": "Даваа",
+          "time": "17:40-19:10",
+          "room": "Хич-7, 114 тоот",
+          "teacher": "Т.Лувсандагва",
+          "cnt": 200,
+          "ch": 200,
+          "free": 0,
+          "orgtype": 8
+        }
+      ],
+      "orgtype": 8,
+      "free": 0
+    },
+    "conflicts": [],
+    "chosen_day": [
+      "Лхагва",
+      "17:40-19:10"
+    ],
+    "campus_warning": null
+  },
+  {
+    "courseid": 41294,
+    "subjectid": "ICSI265",
+    "subjectm": "Компьютерын харааны үндэс",
+    "credit": 3,
+    "studOrgtype": 8,
+    "comp": 13.3,
+    "stats": {
+      "capacity": 150,
+      "plannedCount": 50,
+      "scheduledCount": 52,
+      "chosenCount": 0,
+      "isTandalt": false
+    },
+    "groups": [
+      {
+        "gid": 0,
+        "tdesc": "Бүлэглээгүй",
+        "slots": [
+          {
+            "hid": 222494,
+            "type": "Лекц",
+            "day": "Мягмар",
+            "time": "14:20-15:50",
+            "room": "Хич-7, 107 тоот",
+            "teacher": "Б.Сувдаа",
+            "cnt": 52,
+            "ch": 52,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 222495,
+            "type": "Семинар",
+            "day": "Мягмар",
+            "time": "16:00-17:30",
+            "room": "Хич-8, 209 тоот",
+            "teacher": "Б.Сувдаа",
+            "cnt": 26,
+            "ch": 26,
+            "free": 0,
+            "orgtype": 8
+          },
+          {
+            "hid": 222496,
+            "type": "Семинар",
+            "day": "Пүрэв",
+            "time": "15:05-16:45",
+            "room": "Хич-8, 406 тоот",
+            "teacher": "Б.Сувдаа",
+            "cnt": 26,
+            "ch": 26,
+            "free": 0,
+            "orgtype": 8
+          }
+        ],
+        "orgtype": 8,
+        "free": 0
+      }
+    ],
+    "pick": {
+      "gid": 0,
+      "tdesc": "Бүлэглээгүй",
+      "slots": [
+        {
+          "hid": 222494,
+          "type": "Лекц",
+          "day": "Мягмар",
+          "time": "14:20-15:50",
+          "room": "Хич-7, 107 тоот",
+          "teacher": "Б.Сувдаа",
+          "cnt": 52,
+          "ch": 52,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 222495,
+          "type": "Семинар",
+          "day": "Мягмар",
+          "time": "16:00-17:30",
+          "room": "Хич-8, 209 тоот",
+          "teacher": "Б.Сувдаа",
+          "cnt": 26,
+          "ch": 26,
+          "free": 0,
+          "orgtype": 8
+        },
+        {
+          "hid": 222496,
+          "type": "Семинар",
+          "day": "Пүрэв",
+          "time": "15:05-16:45",
+          "room": "Хич-8, 406 тоот",
+          "teacher": "Б.Сувдаа",
+          "cnt": 26,
+          "ch": 26,
+          "free": 0,
+          "orgtype": 8
+        }
+      ],
+      "orgtype": 8,
+      "free": 0
+    },
+    "conflicts": [
+      {
+        "hid": 222494,
+        "type": "Лекц",
+        "day": "Мягмар",
+        "time": "14:20-15:50",
+        "room": "Хич-7, 107 тоот",
+        "teacher": "Б.Сувдаа",
+        "cnt": 52,
+        "ch": 52,
+        "free": 0,
+        "orgtype": 8
+      }
+    ],
+    "chosen_day": null,
+    "campus_warning": null
+  }
+]
