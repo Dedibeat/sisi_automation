@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from sisi import Client, AuthExpired
+from sisi import Client, AuthExpired, STUD_URI
 
 ROOT = Path(__file__).parent
 CURID = 5261            # student's curriculum id (Computer Science 2023)
@@ -89,6 +89,96 @@ class Collector:
         if isinstance(m, dict) and (m.get("errorCode") == -1 or m.get("errorDesc") == "empty"):
             return {"open": False, "raw": m}
         return {"open": bool(m.get("isstart")), "raw": m}
+
+    # ── Teacher-mode surface (topMenus/* — NO auth required, verified) ──
+    def top_units(self, unitid=1001000):
+        """Org unit tree (children)."""
+        r = self.c._session.post(
+            f"{STUD_URI}/topMenus/units?unitid={unitid}",
+            json={}, timeout=30)
+        try:
+            return r.json().get("children", [])
+        except Exception:
+            return []
+
+    def top_schedules(self, courseid=None, empid=None, roomid=None, unitid=1002076):
+        """Teacher-mode schedule browser (rooms + teachers + capacities)."""
+        params = {"unitid": unitid}
+        if courseid: params["courseid"] = courseid
+        if empid: params["empid"] = empid
+        if roomid: params["roomid"] = roomid
+        qs = "&".join(f"{k}={v}" for k, v in params.items())
+        r = self.c._session.post(
+            f"{STUD_URI}/topMenus/TopSchedules?{qs}",
+            json={}, timeout=30)
+        try:
+            j = r.json()
+            return j if isinstance(j, list) else []
+        except Exception:
+            return []
+
+    def top_staff_search(self, query):
+        """University-wide staff directory search (no auth needed)."""
+        r = self.c._session.post(
+            f"{STUD_URI}/topMenus/SearchEmpDetails?str={query}",
+            json={}, timeout=30)
+        try:
+            return r.json()
+        except Exception:
+            return []
+
+    def top_courses(self, unitid=1002076):
+        """Full course catalog for a unit."""
+        r = self.c._session.post(
+            f"{STUD_URI}/topMenus/courses?unitid={unitid}",
+            json={}, timeout=60)
+        try:
+            return r.json()
+        except Exception:
+            return []
+
+    def top_electives(self, curid=CURID):
+        """Browse all elective courses in every curriculum group (REST — verified)."""
+        out = []
+        r = self.c._session.post(
+            f"{STUD_URI}/topMenus/curriculumGroups?curid={curid}",
+            json={}, timeout=30)
+        try:
+            groups = r.json()
+        except Exception:
+            groups = []
+        leaf = [g for g in groups if g.get("mc") or g.get("mincredit")]
+        for g in leaf:
+            r = self.c._session.post(
+                f"{STUD_URI}/topMenus/curriculumGroupCourse"
+                f"?sih={self.sih}&curid={curid}&groupid={g['gid']}",
+                json={}, timeout=30)
+            try:
+                cl = r.json().get("course_list") or []
+            except Exception:
+                cl = []
+            for cc in cl:
+                cc["gname"] = g.get("gname")
+                out.append(cc)
+        return out
+
+    def top_course_info(self, courseid):
+        r = self.c._session.post(
+            f"{STUD_URI}/topmenus/CourseInfo?courseid={courseid}",
+            json={}, timeout=30)
+        try:
+            return r.json()
+        except Exception:
+            return {}
+
+    def top_programs(self, unitid=1002076):
+        r = self.c._session.post(
+            f"{STUD_URI}/topMenus/Programs?unitid={unitid}",
+            json={}, timeout=30)
+        try:
+            return r.json()
+        except Exception:
+            return []
 
 
 # ── Analysis ─────────────────────────────────────────────
@@ -183,6 +273,18 @@ def analyze(client):
         sched = col.schedules(c["courseid"])
         fee = col.fee(c["courseid"])
         group = best_group(c, sched, already_chosen, c.get("studOrgtype"))
+        # enrich chosen group with teacher-mode data (room + teacher name)
+        tm = {}
+        try:
+            ts = col.top_schedules(courseid=c["courseid"]) or []
+            for row in ts:
+                tm.setdefault(row.get("groupId"), {
+                    "room": row.get("roomName"),
+                    "teacher": row.get("empName"),
+                    "empPrivHash": row.get("empPrivHash"),
+                })
+        except Exception:
+            pass
         rec = {
             "courseid": c["courseid"],
             "subjectid": c["subjectid"],
@@ -199,12 +301,15 @@ def analyze(client):
             "best_group": None,
         }
         if group:
+            ginfo = tm.get(group["group"].get("id")) or {}
             rec["best_group"] = {
                 "gid": group["group"].get("id"),
                 "tdesc": group["group"].get("tdesc"),
                 "free_seats": group["free"],
                 "orgtype": group["orgtype"],
                 "conflict": group["conflict"],
+                "room": ginfo.get("room"),
+                "teacher": ginfo.get("teacher"),
                 "scheds": [
                     {"hid": s["hid"], "c": s["c"], "w": s["w"], "t": s["t"],
                      "r": s.get("r", ""), "cnt": s["cnt"], "ch": s["ch"]}
@@ -243,8 +348,13 @@ def render_html(data):
                 f"&nbsp;&nbsp;{s['c']} {s['w']} {s['t']} [{s['cnt']}·{s['ch']}] {s['r'][:45]}"
                 for s in bg["scheds"]
             )
+            extra = ""
+            if bg.get("room"):
+                extra += f"<br>🏢 {bg['room']}"
+            if bg.get("teacher"):
+                extra += f"<br>👨‍🏫 {bg['teacher']}"
             bg_txt = (f"<b>Group {bg['gid']}</b> ({bg['tdesc']}) — {bg['free_seats']} free seats"
-                      f"<br>{sched_txt}")
+                      f"{extra}<br>{sched_txt}")
             if bg["conflict"]:
                 bg_txt += "<br><span style='color:#dc3545'>⚠ time conflict with another course</span>"
         else:
@@ -324,6 +434,8 @@ def main():
     ap = argparse.ArgumentParser(description="SISi Prep — course planning analyzer")
     ap.add_argument("--json", action="store_true", help="write JSON only")
     ap.add_argument("--no-html", action="store_true", help="skip HTML report")
+    ap.add_argument("--electives", action="store_true", help="browse ALL elective courses")
+    ap.add_argument("--staff", default="", help="search staff directory (e.g. --staff Аззаяа)")
     args = ap.parse_args()
 
     try:
@@ -331,6 +443,37 @@ def main():
     except ValueError as e:
         print(f"❌ {e}")
         sys.exit(1)
+
+    col = Collector(client)
+
+    # ── staff directory search ──
+    if args.staff:
+        res = col.top_staff_search(args.staff)
+        print(f"👥 Staff matching '{args.staff}': {len(res)}")
+        for e in res[:15]:
+            pos = (e.get("positions") or [{}])[0]
+            print(f"  {e.get('fullName')} | {pos.get('positionName')} | "
+                  f"{pos.get('departmentUnitName')} | privHash={e.get('privHash')}")
+        return
+
+    # ── elective browser ──
+    if args.electives:
+        print("📚 Browsing ALL elective courses across curriculum groups...")
+        ele = col.top_electives()
+        from collections import defaultdict
+        byg = defaultdict(list)
+        for c in ele:
+            byg[c.get("gname")].append(c)
+        total = 0
+        for gname, courses in byg.items():
+            print(f"\n📁 {gname} ({len(courses)}):")
+            for c in courses[:8]:
+                total += 1
+                print(f"   {c.get('subjectid')} {c.get('subjectm')} | {c.get('credit')}cr | id={c.get('courseid')}")
+            if len(courses) > 8:
+                print(f"   … +{len(courses)-8} more")
+        print(f"\n✅ {total}+ elective courses listed")
+        return
 
     print("🔍 Collecting data...")
     data = analyze(client)

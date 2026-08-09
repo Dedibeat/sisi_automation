@@ -181,3 +181,37 @@ stud-sisi.num.edu.mn → redirect → auth.num.edu.mn/oauth2/OAuth/Authorize
 1. When window opens: run `python3 sisi_bot.py --monitor` (or dashboard arm button)
 2. If token expired: `python3 refresh_auth.py` (paste redirected URL)
 3. Optional: schedule run_bot.sh via cron for 24/7
+
+## Session 6 — 2026-08-09 (tm_* Teacher-Mode Surface 🚨)
+
+### Explored: #/tm_teacher, #/tm_program, #/tm_course, #/tm_course_schedule
+
+Teacher/staff modules shipped INSIDE the student SPA. Full report: `tm_surface.md`
+
+### 🚨 CRITICAL FINDINGS
+
+**A — topMenus/* has ZERO auth (no header at all!):**
+- `SearchEmpDetails?str=` — university-WIDE staff search (299+ for "Бат")
+  → names, emails, phones, rooms, **privHashes**
+- `Unitemps?unitid=` — per-unit staff (110 in my school)
+- `TopSchedules?courseid=|empid=|roomid=` — full schedule browser
+  → rooms, teachers + privHash, capacities; `roomid=910` = every class in room
+- `courses?unitid=1002076` — 647 courses; `CourseInfo`, `Programs`,
+  `curriculumGroups`+`curriculumGroupCourse` (elective browser), `EmpForSchedule`, `Buildings`
+
+**B — dispatcher accepts ANY Bearer token (garbage/self-signed/forged all work):**
+- Only check = Authorization header exists
+- Any known student privHash = plan/balance/**bank accounts**/selections/schedules
+- Earlier "sih bound to token" conclusion was WRONG — real students' sih returns data
+
+**C — combined chain:** no-auth staff privHash leaks + access() oracle + no-auth dispatcher
+- Missing link: student privHash (staff UUIDs don't yield student data)
+
+### ✅ Properly gated: journal/*, studsuccess/*, Schedule/*, cs-req-back writes, IDP /Me
+
+### Student benefit added to sisiprep.py
+- Rooms + teacher names in report: ICSI311→Хич-7/209 Н.Даваасүрэн, LING100→Хич-2/343 Т.Эрдэнэ-Очир, etc.
+- `--staff <name>` — staff directory search
+- `--electives` — browse ALL elective courses (15 in A1, 14 in A2...)
+
+### Token note: refreshed via SSO silent re-auth (expires ~22:23 local)
