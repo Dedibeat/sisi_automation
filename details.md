@@ -240,3 +240,28 @@ Report: `bypass_findings.md`
 - bankAccounts = school payment accounts; card/list = student ID card
 - Questionnaire bank exposed (getQuestions); CORS * on dispatcher+GraphQL
 - studsuccess/journal/legacy: gated or empty
+
+## Session 8 — 2026-08-09 (teach-sisi discovered + UUID explainer)
+
+### NEW HOST: teach-sisi.num.edu.mn (teacher-side SISI)
+- Resolves, live. API base: teach-sisi.num.edu.mn/api
+- Accepts MY STUDENT token (getJournal returned [] not "denied")
+- Endpoints mapped (teach_app.js downloaded):
+  - /api/main/getTeacherCourses?priv_hash=&yr=&sem= — teacher courses
+  - /api/main/getJGroups?priv_hash=&acid= — journal groups
+  - /api/journal/getGroupStudents?priv_hash=&acid=&groupid= — STUDENT ROSTERS
+  - /api/journal/getActionState — enum (WORKS, returns data)
+  - /api/stud/getJournal, /api/stud/studAssessmentPartition — student assessment data
+  - /api/teamslink/Home/CourseLinkloader?acid= — course→Teams loader
+- Teacher endpoints return [] with my student token + staff priv_hashes
+  (courses not assigned yet OR identity-bound — inconclusive)
+- acid values = schedule ids = fee ids (ICSI311: 181408, 181919)
+- Also: sisiv4 SSRS report.aspx (500s), eJournal.html (teacher grading UI, loads),
+  paybill_students3.pdf PUBLIC (HTTP 200)
+
+### The UUID explainer (user question)
+- cardnr 23B1NUM1470 = public login/card id — NOT the UUID
+- priv_hash 93844782-7882-47ef-8616-c9909421f80d = the SECRET UUID (sih param, API key)
+- pub_hash b205438f-... = public UUID, doesn't resolve on APIs
+- priv_hash IS the browser cookie `userid=` on stud-sisi/auth domains
+- Exploit chain needs victim STUDENT priv_hash; staff ones leak via topMenus

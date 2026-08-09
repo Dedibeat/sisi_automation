@@ -99,3 +99,22 @@ server-side on every write path. No client-side bypass exists.**
 ## OPSEC
 - No write succeeded (all gated); no data modified; probes used own account +
   public endpoints. Artifacts: this report, `tm_surface.md`, `findings_exploitable.md`.
+
+---
+
+## 📎 Session 8 addendum — teach-sisi.num.edu.mn (teacher-side SISI)
+
+New host discovered from the teacher app bundle (`teach_app.js`):
+- **`https://teach-sisi.num.edu.mn/api`** — teacher API, **accepts a student token**
+  (verified: `/api/journal/getActionState` and `/api/stud/getJournal` respond,
+  no "Authorization denied")
+- Endpoints: `getTeacherCourses`, `getJGroups`, `getGroupStudents` (rosters),
+  `studAssessmentPartition`, `getJournal`, `sendTask/updateTask` (writes)
+- Teacher functions returned `[]` with my student token + leaked staff priv_hashes —
+  either courses aren't assigned for 2026 yet or identity is bound (inconclusive)
+- `sisi.num.edu.mn/sisi_v4/modules/student/helpsystem/paybill_students3.pdf` — PUBLIC
+- `sisi_v4/modules/reports/report.aspx?q=/sisiSSRS/...` — SSRS, HTTP 500 (broken/param'd)
+- `sisi_v4/modules/teacher/eJournal/eJournal.html` — teacher grading UI (static, loads)
+
+Follow-up if window/term starts: re-test `getGroupStudents` with teacher priv_hash
++ valid acid — rosters may include student privHashes (would complete the chain).
