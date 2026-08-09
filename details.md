@@ -265,3 +265,24 @@ Report: `bypass_findings.md`
 - pub_hash b205438f-... = public UUID, doesn't resolve on APIs
 - priv_hash IS the browser cookie `userid=` on stud-sisi/auth domains
 - Exploit chain needs victim STUDENT priv_hash; staff ones leak via topMenus
+
+## Session 9 — 2026-08-09 (plan_groups.py — group selection planner)
+
+Built `plan_groups.py` — combines dispatcher capacity (cnt/ch) + teacher-mode
+TopSchedules (teacher names, rooms) per slot, joined on hid.
+
+Features:
+- Every group listed per course: lecture/seminar/lab × day × time × room × teacher × cap
+- Conflict-minimizing search over top-3 group combos — minimizes conflicts,
+  then prefers orgtype match + free seats
+- Multi-day mass lectures (FNDP100: 5× same lecture) — picks least-conflict day
+- `--fix courseid=groupid` to lock your choice (e.g. --fix 26013=35554)
+- Weekly timetable grid + plan_groups.html + plan_groups.json
+
+Real findings from the plan:
+- ICSI311 UB groups clash with ICSI265 (Мягмар 14:20 both: Аззаяа vs Сувдаа) →
+  user must choose: Аззаяа Мягмар (35554) or Даваасүрэн Лхагва (35555)
+- ICSI310 lab (Лхагва 12:40) overlaps ICSI311 lecture options
+- ICSI464 only Khovd group (orgtype 22) — campus warning
+- LING100: 2 parallel groups — Ганбаатар (Пүрэв/Лхагва) vs Эрдэнэ-Очир (Баасан/Пүрэв)
+- INTE301: no schedule yet
