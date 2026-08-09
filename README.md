@@ -1,0 +1,113 @@
+# SISi Automation — Student Power Tools 🎓
+
+Automation toolkit for NUM's student information system (SISI), built for
+**Dugarjantsan Bilguun** (23B1NUM1470, Computer Science, curid 5261).
+
+Three tools + one token manager:
+
+| Tool | What it does |
+|------|-------------|
+| `sisiprep.py` | Planning & competition analyzer → ranked report (HTML/JSON) |
+| `sisi_bot.py` | **Auto-selector** — monitors the selection window and picks your courses the moment it opens |
+| `dashboard.py` | Live web dashboard (localhost:8666) with one-click bot controls |
+| `refresh_auth.py` | Silent SSO token refresh (tokens expire every 8h) |
+
+---
+
+## ⚡ Quick start
+
+```bash
+# 1. Analyze the current situation
+python3 sisiprep.py                # → sisiprep_report.html (open in browser)
+                                   # → sisiprep_data.json
+
+# 2. Live dashboard (keep open in a browser tab)
+python3 dashboard.py               # → http://127.0.0.1:8666
+
+# 3. Arm the auto-selector (THIS is the main event)
+python3 sisi_bot.py --monitor      # polls every 20s; when the selection window
+                                   # opens → auto-selects your courses + confirms
+
+# 4. When the token expires (~8h), refresh it:
+python3 refresh_auth.py            # opens browser, paste the redirected URL
+```
+
+## 🎯 What the bot does when the window opens
+
+For every course in your plan (all charge=0, i.e. free):
+
+1. **Picks the best schedule group** — matching your orgtype (8 = IT&E), with
+   free seats (`ch < cnt`), and no time conflicts with your other courses.
+2. **`POST /crequest`** — exactly the payload the official SPA sends
+   (`{CourseID, FK_curID, huvaariud, sih, groupid}`).
+3. Verifies the selection appeared (`redis-get-student-selected-course`).
+4. **`POST /mrequest courseconfirm`** — final confirmation.
+5. Verifies confirmation (`redis-get-student-confirmed-course`).
+
+**Safety built in:**
+- NEVER confirms courses with tuition fee (charge > 0) unless `--pay-ok`
+- `--dry-run` shows every payload without writing
+- Full audit trail in `bot.log`
+- Desktop notification when the window opens
+
+## 📊 The intelligence (all read-only)
+
+Your current plan (2026/sem1), ranked by competition:
+
+| Course | Competition | Verdict |
+|--------|------------|---------|
+| ICSI311 (Databases) | **141.7** | 🔴 4× oversubscribed — grab FIRST |
+| LING100 | **130.8** | 🔴 3× oversubscribed |
+| INTE301 (Internship) | **117.6** | 🔴 no schedule yet — watch |
+| ICSI464 (Parallel) | **96.0** | 🔴 oversubscribed |
+| ICSI310 (Bioinfo) | 38.0 | 🟠 full groups |
+| FNDP100 | 30.0 | 🟠 full groups |
+| ICSI265 (CV) | 13.3 | 🟢 easy |
+
+Credit progress: Мэргэжлийн суурь 18/18 ✅ · Ерөнхий суурь 27/31 ·
+Мэргэших 36/57 · Чөлөөт сонголт 12/15
+
+## 🔧 All commands
+
+```bash
+# sisiprep
+python3 sisiprep.py                    # full report
+python3 sisiprep.py --json             # JSON only
+python3 sisiprep.py --no-html          # text only
+
+# sisi_bot
+python3 sisi_bot.py --dry-run          # show what would happen (no writes)
+python3 sisi_bot.py --select           # attempt selection right now
+python3 sisi_bot.py --select --pay-ok  # allow paid courses (creates invoice!)
+python3 sisi_bot.py --monitor          # poll until window opens → select
+python3 sisi_bot.py --monitor --every 10   # faster polling
+python3 sisi_bot.py --monitor --courses 26013,26017,26042   # specific courses
+
+# dashboard
+python3 dashboard.py                   # http://127.0.0.1:8666
+python3 dashboard.py --port 9000
+
+# auth
+python3 refresh_auth.py                # silent SSO token refresh
+```
+
+## 🔐 Token lifecycle
+
+- Access token: **8-hour lifetime** (opaque, server-validated)
+- Silent SSO re-auth works while your browser session on auth.num.edu.mn is alive
+- `sisi_bot --monitor` auto-reloads `auth_data.json` if it changes —
+  so run `refresh_auth.py` in another terminal and the bot keeps going
+- `auth_data.json` is gitignored (contains your credentials)
+
+## 🗺 Architecture
+
+```
+auth.num.edu.mn ──OAuth2──▶ access_token (8h)
+      │
+      ├── support3.num.edu.mn/cache/cacheget   (ALL reads, redis-* catids)
+      ├── support3.num.edu.mn/api/hc/graphql   (courseStatistic, plans, GPA)
+      └── cs-req-back-num.azurewebsites.net/api (writes: crequest/mrequest)
+```
+
+Everything is documented in `exploration_report.md` and
+`findings_exploitable.md`. This toolkit only touches your own account.

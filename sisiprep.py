@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""
+SISi Prep — Course Planning & Competition Analyzer
+===================================================
+For a NUM student: pull every planning-relevant datapoint and produce
+a ranked, conflict-free selection plan with a beautiful HTML report.
+
+Data sources (all verified working):
+  - dispatcher: redis-get-student-plan, redis-get-course-schedule,
+                redis-get-student-course-fee, redis-get-student-balance
+  - graphql:    courseStatistic, studentCurriculumGroups,
+                curriculumPlanModel
+
+Usage:
+    python3 sisiprep.py                 # full report (HTML + JSON)
+    python3 sisiprep.py --json          # JSON only
+    python3 sisiprep.py --no-html       # text only
+"""
+
+import argparse
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from sisi import Client, AuthExpired
+
+ROOT = Path(__file__).parent
+CURID = 5261            # student's curriculum id (Computer Science 2023)
+SID = 10010100407       # student id (from transcripts exploration)
+
+DAYS = {"Даваа": 0, "Мягмар": 1, "Лхагва": 2, "Пүрэв": 3, "Баасан": 4, "Бямба": 5, "Ням": 6}
+
+
+# ── Data collection ──────────────────────────────────────
+class Collector:
+    def __init__(self, client):
+        self.c = client
+        self.sih = client.sih
+
+    def gql(self, query, variables=None):
+        """Raw GraphQL POST to support3."""
+        r = self.c._session.post(
+            "https://support3.num.edu.mn/api/hc/graphql",
+            json={"query": query, "variables": variables or {}},
+            timeout=60,
+        )
+        return r.json()
+
+    def plan(self):
+        return self.c.course_plan(CURID) or []
+
+    def statistics(self, courseid):
+        d = self.gql(
+            "{courseStatistic(yr:2026,sem:1,courseid:%d){capacity plannedCount scheduledCount chosenCount isTandalt}}" % courseid
+        )
+        return d.get("data", {}).get("courseStatistic") or {}
+
+    def schedules(self, courseid):
+        return self.c.course_schedule(courseid, CURID) or []
+
+    def fee(self, courseid):
+        r = self.c.course_fee(courseid, CURID) or []
+        if isinstance(r, dict):
+            return []
+        if isinstance(r, str):
+            return []
+        return [f for f in r if isinstance(f, dict)]
+
+    def balance(self):
+        return self.c.balance() or []
+
+    def credit_progress(self):
+        """studentCurriculumGroups with mode 5 — the credit-tracker tree."""
+        d = self.gql(
+            "{studentCurriculumGroups(sih:\"%s\",curid:%d,mode:5){groupname categoryid mincredit songosonCred sudaljbgaCred tsugluulsanCred childgroups{groupname mincredit songosonCred tsugluulsanCred}}}" % (self.sih, CURID)
+        )
+        return d.get("data", {}).get("studentCurriculumGroups") or []
+
+    def reference_plan(self):
+        d = self.gql(
+            "{curriculumPlanModel(curid:%d){semester semesterName subjectid courseName credit}}" % CURID
+        )
+        return d.get("data", {}).get("curriculumPlanModel") or []
+
+    def selection_status(self):
+        m = self.c.selection_management(CURID) or {}
+        if isinstance(m, dict) and (m.get("errorCode") == -1 or m.get("errorDesc") == "empty"):
+            return {"open": False, "raw": m}
+        return {"open": bool(m.get("isstart")), "raw": m}
+
+
+# ── Analysis ─────────────────────────────────────────────
+def parse_time(t):
+    """'09:20-11:45' -> (start_min, end_min)"""
+    try:
+        a, b = t.split("-")
+        def m(s):
+            h, mi = s.strip().split(":")
+            return int(h) * 60 + int(mi)
+        return m(a), m(b)
+    except Exception:
+        return None
+
+
+def overlaps(s1, s2):
+    """Two sched entries conflict? (same day, intersecting times)"""
+    if s1["w"] != s2["w"]:
+        return False
+    t1, t2 = parse_time(s1["t"]), parse_time(s2["t"])
+    if not t1 or not t2:
+        return False
+    return t1[0] < t2[1] and t2[0] < t1[1]
+
+
+def competition_rank(stats):
+    """Score a course by competition. Higher = more contested."""
+    cap = stats.get("capacity") or 0
+    planned = stats.get("plannedCount") or 0
+    if cap <= 0:
+        return 999
+    ratio = planned / cap
+    if ratio >= 1.5:
+        return 100 + ratio * 10      # severely oversubscribed
+    if ratio >= 1.0:
+        return 60 + ratio * 30
+    return ratio * 40                # under capacity → easy
+
+
+def best_group(course, schedule_data, already_chosen_hids, prefer_orgtype):
+    """
+    Pick the best schedule group for a course:
+      1. Match student's orgtype (branch)
+      2. Has free seats (ch < cnt)
+      3. No time conflict with already-chosen groups
+    Returns (group, scheds, free_seats, conflicts) or None.
+    """
+    # schedule_data may be: [ {...groups...} ] or {"errorCode":-1,...}
+    if isinstance(schedule_data, dict):
+        schedule_data = []
+    elif not schedule_data:
+        schedule_data = []
+    groups = []
+    for g in (schedule_data[0].get("groups") or []) if schedule_data else []:
+        scheds = g.get("scheds") or []
+        if not scheds:
+            continue
+        g_orgtype = scheds[0].get("huvaariOrgtype")
+        # free seats = min over scheds of (cnt - ch)
+        free = min(s.get("cnt", 0) - s.get("ch", 0) for s in scheds)
+        conflict = any(any(overlaps(s, c) for c in already_chosen_hids) for s in scheds)
+        # score: orgtype match first, then free seats, then no conflict
+        score = 0
+        if g_orgtype == prefer_orgtype:
+            score += 100
+        if free > 0:
+            score += 20 + min(free, 10)
+        if not conflict:
+            score += 10
+        groups.append({"group": g, "scheds": scheds, "free": free,
+                       "orgtype": g_orgtype, "conflict": conflict, "score": score})
+    groups.sort(key=lambda x: -x["score"])
+    return groups[0] if groups else None
+
+
+def analyze(client):
+    col = Collector(client)
+    out = {
+        "student": {"name": client.name, "username": client.username},
+        "selection": col.selection_status(),
+        "courses": [],
+        "credit_progress": col.credit_progress(),
+        "reference_plan": col.reference_plan(),
+        "balance": col.balance(),
+        "generated": datetime.now().isoformat(),
+    }
+
+    plan = col.plan()
+    already_chosen = []  # hids of chosen groups (for conflict detection)
+    for c in plan:
+        stats = col.statistics(c["courseid"])
+        sched = col.schedules(c["courseid"])
+        fee = col.fee(c["courseid"])
+        group = best_group(c, sched, already_chosen, c.get("studOrgtype"))
+        rec = {
+            "courseid": c["courseid"],
+            "subjectid": c["subjectid"],
+            "subjectm": c["subjectm"],
+            "credit": c["credit"],
+            "compcatname": c.get("compcatname"),
+            "charge": c.get("charge"),
+            "waitcnt": c.get("waitcnt"),
+            "planDate": c.get("planDate"),
+            "studOrgtype": c.get("studOrgtype"),
+            "stats": stats,
+            "competition": round(competition_rank(stats), 1),
+            "fee": fee if isinstance(fee, list) else [],
+            "best_group": None,
+        }
+        if group:
+            rec["best_group"] = {
+                "gid": group["group"].get("id"),
+                "tdesc": group["group"].get("tdesc"),
+                "free_seats": group["free"],
+                "orgtype": group["orgtype"],
+                "conflict": group["conflict"],
+                "scheds": [
+                    {"hid": s["hid"], "c": s["c"], "w": s["w"], "t": s["t"],
+                     "r": s.get("r", ""), "cnt": s["cnt"], "ch": s["ch"]}
+                    for s in group["scheds"]
+                ],
+            }
+            already_chosen.extend(group["scheds"])
+        # human verdict
+        ratio = (stats.get("plannedCount") or 0) / max(stats.get("capacity") or 1, 1)
+        if rec["competition"] >= 90:
+            rec["verdict"] = "🔴 CONTESTED — grab immediately when window opens"
+        elif ratio >= 1:
+            rec["verdict"] = "🟠 Watch — may fill fast"
+        elif rec["best_group"] and rec["best_group"]["free_seats"] <= 0:
+            rec["verdict"] = "🟠 Best group full — pick backup"
+        else:
+            rec["verdict"] = "🟢 Safe — low competition"
+        out["courses"].append(rec)
+
+    # sort by competition descending (most urgent first)
+    out["courses"].sort(key=lambda x: -x["competition"])
+    return out
+
+
+# ── HTML report ──────────────────────────────────────────
+def render_html(data):
+    sel = data["selection"]
+    sel_txt = "🟢 OPEN" if sel["open"] else "🔴 CLOSED"
+    rows = ""
+    for c in data["courses"]:
+        st = c["stats"]
+        bg = c["best_group"]
+        fee_txt = "".join(f"{f.get('name','')}: {f.get('value','')}<br>" for f in c["fee"]) or "—"
+        if bg:
+            sched_txt = "<br>".join(
+                f"&nbsp;&nbsp;{s['c']} {s['w']} {s['t']} [{s['cnt']}·{s['ch']}] {s['r'][:45]}"
+                for s in bg["scheds"]
+            )
+            bg_txt = (f"<b>Group {bg['gid']}</b> ({bg['tdesc']}) — {bg['free_seats']} free seats"
+                      f"<br>{sched_txt}")
+            if bg["conflict"]:
+                bg_txt += "<br><span style='color:#dc3545'>⚠ time conflict with another course</span>"
+        else:
+            bg_txt = "<i>no schedule / no suitable group</i>"
+        ratio = (st.get("plannedCount") or 0) / max(st.get("capacity") or 1, 1)
+        bar = min(100, int(ratio * 100))
+        color = "#dc3545" if ratio >= 1 else ("#fd7e14" if ratio >= 0.7 else "#28a745")
+        rows += f"""
+        <tr>
+          <td><b>{c['subjectid']}</b><br><small>{c['subjectm'][:55]}</small></td>
+          <td>{c['credit']}</td>
+          <td>{c['charge']}</td>
+          <td>
+            <div style="background:#eee;border-radius:4px;height:18px;width:120px">
+              <div style="background:{color};height:18px;width:{bar}%;border-radius:4px"></div>
+            </div>
+            <small>{st.get('plannedCount','?')} planned / {st.get('capacity','?')} capacity</small>
+          </td>
+          <td><b>{c['competition']}</b></td>
+          <td>{bg_txt}</td>
+          <td>{fee_txt}</td>
+          <td>{c['verdict']}</td>
+        </tr>"""
+
+    # credit progress
+    cred_rows = ""
+    def walk(groups, depth=0):
+        nonlocal cred_rows
+        for g in groups:
+            done = g.get("tsugluulsanCred")
+            cred_rows += f"""<tr><td style="padding-left:{depth*20}px">{g.get('groupname','')}</td>
+              <td>{g.get('mincredit','—')}</td><td>{done if done is not None else '—'}</td></tr>"""
+            walk(g.get("childgroups") or [], depth + 1)
+    walk(data["credit_progress"])
+
+    # balance
+    bal_rows = ""
+    for b in reversed(data["balance"][-12:]):
+        amt = float(b["value"])
+        color = "green" if amt > 0 else "red"
+        bal_rows += f"<tr><td>{b['name'][:19]}</td><td style='color:{color}'>{amt:+,.0f}₮</td></tr>"
+
+    html = f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>SISi Prep — {data['student']['name']}</title>
+<style>
+body{{font-family:system-ui;margin:20px;background:#f7f8fa;color:#222}}
+h1{{font-size:22px}} h2{{font-size:16px;margin-top:28px}}
+.card{{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}}
+table{{border-collapse:collapse;width:100%;font-size:13px}}
+th,td{{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left;vertical-align:top}}
+th{{background:#f0f1f3}}
+.badge{{display:inline-block;padding:3px 10px;border-radius:12px;color:#fff;font-weight:700}}
+.open{{background:#28a745}} .closed{{background:#dc3545}}
+.mono{{font-family:monospace}}
+</style></head><body>
+<h1>🎓 SISi Prep — {data['student']['name']} ({data['student']['username']})</h1>
+<p>Generated {data['generated'][:19]} &nbsp;·&nbsp; Selection window: <span class="badge {('open' if sel['open'] else 'closed')}">{sel_txt}</span>
+&nbsp;·&nbsp; Courses in plan: {len(data['courses'])}</p>
+
+<div class="card"><h2>📊 Competition & capacity ({len(data['courses'])} courses, ranked most-contested first)</h2>
+<table><tr><th>Course</th><th>Cr</th><th>₮</th><th>Demand/capacity</th><th>Score</th><th>Recommended group</th><th>Fee</th><th>Verdict</th></tr>
+{rows}</table></div>
+
+<div class="card"><h2>🧮 Credit progress (min required vs completed)</h2>
+<table><tr><th>Category</th><th>Min</th><th>Done</th></tr>{cred_rows}</table></div>
+
+<div class="card"><h2>💳 Balance (last 12)</h2>
+<table><tr><th>Date</th><th>Amount</th></tr>{bal_rows}</table></div>
+
+<p style="color:#666;font-size:12px">SISi Prep — read-only. Generated by sisi_automation.</p>
+</body></html>"""
+    return html
+
+
+# ── main ─────────────────────────────────────────────────
+def main():
+    ap = argparse.ArgumentParser(description="SISi Prep — course planning analyzer")
+    ap.add_argument("--json", action="store_true", help="write JSON only")
+    ap.add_argument("--no-html", action="store_true", help="skip HTML report")
+    args = ap.parse_args()
+
+    try:
+        client = Client()
+    except ValueError as e:
+        print(f"❌ {e}")
+        sys.exit(1)
+
+    print("🔍 Collecting data...")
+    data = analyze(client)
+
+    # text summary
+    sel = data["selection"]
+    print(f"\n📅 Selection window: {'OPEN 🟢' if sel['open'] else 'CLOSED 🔴'}")
+    print(f"👤 {data['student']['name']} ({data['student']['username']})\n")
+    print(f"{'COURSE':<10} {'CR':>3} {'COMP':>6}  VERDICT")
+    print("-" * 60)
+    for c in data["courses"]:
+        bg = c["best_group"]
+        gtxt = f"grp {bg['gid']} ({bg['free_seats']} free)" if bg else "no group"
+        print(f"{c['subjectid']:<10} {c['credit']:>3} {c['competition']:>6.1f}  {c['verdict']} — {gtxt}")
+
+    # save JSON
+    jp = ROOT / "sisiprep_data.json"
+    jp.write_text(json.dumps(data, ensure_ascii=False, indent=2))
+    print(f"\n✅ JSON saved → {jp.name}")
+
+    # save HTML
+    if not args.no_html:
+        hp = ROOT / "sisiprep_report.html"
+        hp.write_text(render_html(data))
+        print(f"✅ Report saved → {hp.name}  (open in browser)")
+
+    if args.json:
+        return data
+    return data
+
+
+if __name__ == "__main__":
+    main()

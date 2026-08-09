@@ -1,0 +1,16 @@
+node_modules/
+.env
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.log
+.DS_Store
+auth_data.json
+screenshot_*.png
+*.jpg
+# generated personal data (contains grades/fees/plans)
+sisiprep_data.json
+sisiprep_report.html
+bot.log

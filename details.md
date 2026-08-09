@@ -1,0 +1,144 @@
+# Sisi Automation — Session Log
+
+## Session 1 — 2025-08-09
+
+### Git & Project
+- Initialized git repository (master branch)
+- Created .gitignore
+
+### Ghost Mode
+- Learned ghost mode from ../p1 pentest repo
+- **Ghost mode ACTIVATED** — `ghost.py` harness built:
+  - `ghost.activate()` — auto-detects Tor/WARP, creates proxied session
+  - `ghost.whoami()` — verifies anonymized IP vs real
+  - `ghost.session()` — returns active requests.Session
+  - `ghost.get/post/put/delete/patch()` — drop-in convenience wrappers
+  - Verified: Tor exit IP ≠ real IP ✅
+
+### SISI Reconnaissance — NUM Student Information System
+
+**Target:** https://stud-sisi.num.edu.mn
+
+**Auth Architecture (OAuth2):**
+```
+stud-sisi.num.edu.mn → redirect → auth.num.edu.mn/oauth2/OAuth/Authorize
+                                  ↓
+                            NUM Unified Access Environment
+                            (Нэгдсэн хандалтын орчин)
+                                  ↓
+                            Consent → redirect back → localStorage
+                                  ↓
+                            access_token + sih + sessionid
+```
+
+**API Endpoints Discovered:**
+| API | Base URL | Auth |
+|-----|----------|------|
+| Main backend | `cs-req-back-num.azurewebsites.net/api` | Bearer token |
+| Identity (IDP) | `auth.num.edu.mn/resource/Me` | Bearer token |
+| Photo host | `phost.num.edu.mn/students/AccessByMe` | Bearer token |
+| SDP files | `phost.num.edu.mn/sdp/*` | Bearer token |
+| Reports | `tree.num.edu.mn/comnity/Report/Types` | Bearer token |
+| Payment | `support3.num.edu.mn/merchant/DiGiPayInquiry` | Bearer token |
+| Azure Functions | `nf-app20230104142000.azurewebsites.net` | sih param |
+| Grad survey | `sisi.num.edu.mn/grad_survey_response/api/Check` | ? |
+| Transcript | `sisi.num.edu.mn/student_transcript_info_with_cur.htm` | ? |
+| Stud API | `stud-api.num.edu.mn` | Bearer token |
+| Journal | `phost.num.edu.mn/journal` | ? |
+
+**API Methods:**
+- `POST /mrequest` — main gateway (params: tp, sih, curid, unitid, courseId, etc.)
+- `GET /wrequest?sih=...` — waitlist query
+- `POST /wrequest` — waitlist create
+- `DELETE /wrequest?sih=...&cid=...&curid=...` — waitlist delete
+- `POST /crequest` — create request
+
+**Auth Session Captured (via Chrome DevTools):**
+- User: Дугаржанцан Билгүүн (Dugarjantsan Bilguun)
+- Username: 23b1num1470
+- Email: 23B1NUM1470@stud.num.edu.mn
+- Unit: 1002076, Group: 5
+- Token expires: Sun Aug 09 2026 20:48:54 GMT+0800
+
+### Tools Built
+- `ghost.py` — Tor/WARP anonymity harness (auto-detect, activate/deactivate)
+- `sisi.py` — SISI API client (me(), mrequest(), wrequest(), photo(), etc.)
+- `auth_data.json` — captured auth session (gitignored)
+- Chrome DevTools observer planted for passive flow capture
+
+## Session 2 — 2026-08-09 (API Exploration)
+
+### SISI API Mapping Complete
+- **3 backends, 1 token**: stud-api (profile/menus), cache dispatcher (all reads via redis-* catid), req-back (writes)
+- **Read dispatcher:** `support3.num.edu.mn/cache/cacheget` — POST `{catid, data:{sih,courseid,curid,hid}}`
+- **Write API:** `cs-req-back-num.azurewebsites.net/api` — `/mrequest`, `/crequest`, `/wrequest`
+- **catids mapped:** selection-management, plan, selected-course, confirmed-course, course-schedule, course-fee, account, balance, news
+- **Auth flow reverse-engineered:** OAuth2 popup pattern (client_id `20d377504a8146019cd7fcc424fbbaab`, redirect signin.html, state my-nonce, scope "bio notes")
+- **Bootstrap chain:** Nc() → Lc() → /main/info → Mc() → bc() (Vue mount)
+
+### Client-Side Handled Findings (exploration_report.md)
+- F1: isstart (selection window) gate is client-rendered
+- F2: course eligibility (isok/hassched) computed in browser
+- F3: waitlist count display client-forged (pushes own entry)
+- F4: post-action chosen/confirmed flags set locally only
+- F5: studProgramtype 11→1 mutation client-side
+- F6: mobile course-selection flag is client config
+- Course 26013 (ICSI311) has FULL groups at Khovd (cnt=ch=15), conditional group open
+- OPSEC: all exploration read-only, NO writes sent
+
+### Fix
+- sisi.py sih property now returns priv_hash (not sessionid)
+
+## Session 3 — 2026-08-09 (Exploit Findings)
+
+### 🔴 CRITICAL FINDINGS (findings_exploitable.md)
+
+**CRITICAL-1: Unauthenticated JWT token-minting oracle**
+- `POST support3.num.edu.mn/api/hc/graphql` mutation `access(privateHash)`
+- Mints valid HS256 JWT for ANY UUID — NO auth, NO rate limit
+- Forged token fully works: me(), student(), studentPlanSemesters()
+- 24-min expiry, aud=studPlan, iss=sisi.num.edu.mn/api/hc
+
+**CRITICAL-2: GraphQL fully exposed**
+- Introspection ON (full schema dump)
+- Queries: student, studentGPA, studentFinalTranscripts, studentPlanSemesters, curriculumGroups
+- Mutations: add/delete/move/modify student plan courses & semesters
+- Mutations bind to token identity (cross-user → permission denied), but combined with CRITICAL-1 → forge victim token
+
+**HIGH-1: IDP CORS reflects arbitrary origins + credentials**
+- auth.num.edu.mn/resource/Me reflects Origin (even evil.com)
+- phost same; req-back has `*` + credentials
+
+**MEDIUM: client-side auth gates, PII (register_no), hardcoded OAuth state "my-nonce", opaque token design**
+
+### Verified SAFE (good defenses)
+- Dispatcher 401 without token; sih bound to token; sid bound on transcripts
+- Mutations reject mismatched sih; cross-user plan queries blocked
+- OAuth redirect_uri validated; getpic.ashx placeholder only
+
+### Missing link for full ATO
+- Victim privateHash UUID — leaks found are staff UUIDs (news/notif origins)
+
+### Files
+- `findings_exploitable.md` — full exploitation report
+- `gql_schema.json` — GraphQL schema dump
+
+## Session 4 — 2026-08-09 (Student-Benefit Analysis)
+
+### Findings (student_benefits.md)
+
+**Server-side gates VERIFIED (cannot bypass):**
+- Plan edit outside window: `PLAN_SEMESTER_NOT_PERMITED` on current AND future sems
+- Course selection before window: server rejects
+- Waitlist join before window: server-gated
+
+**REAL student benefits (all verified):**
+- B1: `courseStatistic` — real-time demand vs capacity per course (ICSI311 4× oversubscribed!)
+- B2: `redis-get-course-schedule` — per-slot cnt/ch capacity (all ICSI311 groups FULL)
+- B3: `waitcnt` — waitlist depth per course
+- B4: `curriculumPlanModel` — 36-course reference plan; full transcripts/GPA
+- B5: studPlan app accepts `?sih=` URL param — self-scriptable
+- B6: buildable "best schedule picker" tool (capacity-aware)
+
+**Plan:** build "SISi Prep" — pre-window planning assistant
+- Data sources: cache dispatcher + GraphQL (both verified)
