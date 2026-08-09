@@ -215,3 +215,28 @@ Teacher/staff modules shipped INSIDE the student SPA. Full report: `tm_surface.m
 - `--electives` — browse ALL elective courses (15 in A1, 14 in A2...)
 
 ### Token note: refreshed via SSO silent re-auth (expires ~22:23 local)
+
+## Session 7 — 2026-08-09 (Bypass/Exploit Hunt 🚨)
+
+Report: `bypass_findings.md`
+
+### 🚨 CHAIN-COMPLETE: forged token → cross-user GraphQL reads
+- access() oracle mints JWT for ANY UUID (no auth)
+- GraphQL validates SIGNATURE only — NOT identity binding
+- VERIFIED: forged STAFF token + `student(sih: MY privHash)` → returns my data!
+- garbage/no token → AUTH_NOT_AUTHENTICATED
+- Chain: zero-auth topMenus (staff privHashes) + access() oracle + no-binding GraphQL
+- Missing link: STUDENT privHash (staff UUIDs → null; pubHash fails; no leak source found)
+
+### Write-path bypasses: ALL FAILED (server holds)
+- Plan add/delete/move (course+semester) → PLAN_SEMESTER_NOT_PERMITED
+- crequest/mrequest/wrequest outside window → generic server error
+- access() non-UUID → type enforced; JWT secret not in bundles
+- Cookie-only auth → all need Bearer; forged token → 401/denied everywhere else
+- SDP credits → QR attendance; legacy session endpoints dead
+
+### New intel
+- GPA: `studentGPA(pid:1001292142)` → 3.5, 93/96 credits
+- bankAccounts = school payment accounts; card/list = student ID card
+- Questionnaire bank exposed (getQuestions); CORS * on dispatcher+GraphQL
+- studsuccess/journal/legacy: gated or empty
