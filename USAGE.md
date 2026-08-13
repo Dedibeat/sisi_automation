@@ -73,15 +73,28 @@ python3 sisi_bot.py --select --pay-ok           # ⚠ also confirms paid courses
 
 ---
 
-## 🖥 3. dashboard.py — live cockpit
+## 🖥 3. dashboard.py — guided course helper
 
 ```bash
 python3 dashboard.py                    # http://127.0.0.1:8666
 python3 dashboard.py --port 9000
 ```
 
-Buttons: **SELECT (real)** · **SELECT dry** · **ARM MONITOR** · **MONITOR dry** · **Refresh**
-Auto-refreshes every 15s. Shows: window status banner, per-course competition bars, waitlists, live bot log.
+The home screen explains the next recommended action in plain language. Use
+**Build my schedule** to compare class groups and find timetable conflicts,
+**Practice — no changes** to test safely, or **Turn on automatic selection**
+to wait for the window. Any action that changes SISi requires confirmation.
+
+The dashboard refreshes every 15 seconds, translates competition scores into
+clear pressure labels, and keeps technical logs under an optional details panel.
+The schedule page follows SISi's real order: choose the lecture group, then one
+seminar or lab option for that group. Selected times are passed to practice,
+selection, and monitoring actions. Courses with several required meetings keep
+all of those meetings together. Hovd schedules are excluded because this setup
+is for an Ulaanbaatar student. **Choose automatically** uses Bagsh Space's
+public timetable calculator when available and falls back to the built-in
+conflict checker. Only public course and unit IDs are sent; SISi credentials
+and student identity, authentication, and saved group choices stay local.
 
 ---
 

@@ -218,13 +218,11 @@ def competition_rank(stats):
     return ratio * 40                # under capacity → easy
 
 
-def best_group(course, schedule_data, already_chosen_hids, prefer_orgtype):
+def best_group(course, schedule_data, already_chosen_hids, prefer_orgtype, preferred_hids=None):
     """
-    Pick the best schedule group for a course:
-      1. Match student's orgtype (branch)
-      2. Has free seats (ch < cnt)
-      3. No time conflict with already-chosen groups
-    Returns (group, scheds, free_seats, conflicts) or None.
+    Pick one option for every component in a local schedule group: lecture,
+    then seminar/lab. Parallel groups retain all required meetings. Hovd
+    schedules are excluded for an Ulaanbaatar student.
     """
     # schedule_data may be: [ {...groups...} ] or {"errorCode":-1,...}
     if isinstance(schedule_data, dict):
@@ -233,23 +231,42 @@ def best_group(course, schedule_data, already_chosen_hids, prefer_orgtype):
         schedule_data = []
     groups = []
     for g in (schedule_data[0].get("groups") or []) if schedule_data else []:
-        scheds = g.get("scheds") or []
+        scheds = []
+        for s in g.get("scheds") or []:
+            room_text = " ".join(str(s.get(k) or "") for k in ("bn", "r", "roomName"))
+            if s.get("huvaariOrgtype") == prefer_orgtype and "Ховд" not in room_text:
+                scheds.append(s)
         if not scheds:
             continue
-        g_orgtype = scheds[0].get("huvaariOrgtype")
-        # free seats = min over scheds of (cnt - ch)
-        free = min(s.get("cnt", 0) - s.get("ch", 0) for s in scheds)
-        conflict = any(any(overlaps(s, c) for c in already_chosen_hids) for s in scheds)
-        # score: orgtype match first, then free seats, then no conflict
-        score = 0
-        if g_orgtype == prefer_orgtype:
-            score += 100
-        if free > 0:
-            score += 20 + min(free, 10)
-        if not conflict:
-            score += 10
-        groups.append({"group": g, "scheds": scheds, "free": free,
-                       "orgtype": g_orgtype, "conflict": conflict, "score": score})
+        # SISi selects one option for every course component (lecture first,
+        # then seminar/lab). Parallel groups (t=1) can contain several
+        # required meetings; other group types expose each row as an option.
+        components = {}
+        for s in scheds:
+            components.setdefault(s.get("cid"), []).append(s)
+        options = []
+        for cid in sorted(components, key=lambda value: (value is None, value)):
+            rows = components[cid]
+            options.append([rows] if g.get("t") == 1 else [[row] for row in rows])
+
+        combinations = [[]]
+        for component_options in options:
+            combinations = [base + option for base in combinations for option in component_options]
+        for chosen in combinations:
+            free = min(s.get("cnt", 0) - s.get("ch", 0) for s in chosen)
+            conflict = any(any(overlaps(s, c) for c in already_chosen_hids) for s in chosen)
+            score = 100
+            if free > 0:
+                score += 20 + min(free, 10)
+            if not conflict:
+                score += 10
+            groups.append({"group": g, "scheds": chosen, "free": free,
+                           "orgtype": prefer_orgtype, "conflict": conflict,
+                           "score": score})
+    if preferred_hids:
+        wanted = {int(hid) for hid in preferred_hids}
+        groups = [item for item in groups
+                  if {int(s["hid"]) for s in item["scheds"]} == wanted]
     groups.sort(key=lambda x: -x["score"])
     return groups[0] if groups else None
 

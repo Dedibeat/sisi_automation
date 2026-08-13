@@ -50,11 +50,17 @@ def collect(client, course_ids):
         # teacher/room lookup by hid
         tinfo = {row.get("hid"): row for row in ts}
         groups = []
+        excluded_groups = 0
         if isinstance(disp, list) and disp and isinstance(disp[0], dict):
             for g in disp[0].get("groups") or []:
                 slots = []
                 seen_slots = set()
                 for s in g.get("scheds") or []:
+                    # This tool is for the student's Ulaanbaatar schedule.
+                    # Never offer regional/Hovd classes as selectable options.
+                    room_text = " ".join(str(s.get(k) or "") for k in ("bn", "r", "roomName"))
+                    if s.get("huvaariOrgtype") != c.get("studOrgtype") or "Ховд" in room_text:
+                        continue
                     key = (s.get("c"), s.get("w"), s.get("t"))
                     if key in seen_slots:
                         continue  # dedupe (dispatcher lists some slots twice)
@@ -62,6 +68,9 @@ def collect(client, course_ids):
                     ti = tinfo.get(s.get("hid")) or {}
                     slots.append({
                         "hid": s.get("hid"),
+                        "unitid": s.get("unitid"),
+                        "cid": s.get("cid"),
+                        "acid": s.get("acid"),
                         "type": s.get("c"),
                         "day": s.get("w"),
                         "time": s.get("t"),
@@ -75,11 +84,15 @@ def collect(client, course_ids):
                 if slots:
                     groups.append({
                         "gid": g.get("id"),
+                        "gtype": g.get("t", 0),
+                        "parentid": g.get("parentid", 0),
                         "tdesc": g.get("tdesc"),
                         "slots": slots,
                         "orgtype": slots[0].get("orgtype"),
                         "free": min(s["free"] for s in slots),
                     })
+                elif g.get("scheds"):
+                    excluded_groups += 1
         out.append({
             "courseid": cid,
             "subjectid": c["subjectid"],
@@ -89,6 +102,9 @@ def collect(client, course_ids):
             "comp": round(competition_rank(stats), 1),
             "stats": stats,
             "groups": groups,
+            # Bagsh Space identifies a course using public course/unit IDs.
+            "unitid": groups[0]["slots"][0].get("unitid") if groups else None,
+            "excluded_groups": excluded_groups,
         })
     return out
 
@@ -101,13 +117,33 @@ def overlaps(a, b):
 
 
 def multi_day_lecture(group):
-    """True if a group is the same lecture offered on several days
-    (e.g. FNDP100 mass lecture) — student attends ONE day."""
-    types = {s["type"] for s in group["slots"]}
-    if len(types) != 1:
-        return False
-    days = {s["day"] for s in group["slots"]}
-    return len(days) > 1 and all(s["type"] == "Лекц" for s in group["slots"])
+    """Legacy hook retained for report rendering.
+
+    Choice cardinality now comes from SISi's group type, not a day-count
+    guess, so a selected candidate always contains its exact meetings.
+    """
+    return False
+
+
+def selection_candidates(group):
+    """Expand a SISi group into valid lecture + seminar/lab combinations."""
+    components = defaultdict(list)
+    for slot in group["slots"]:
+        components[slot.get("cid")].append(slot)
+    choices = []
+    for cid in sorted(components, key=lambda value: (value is None, value)):
+        slots = components[cid]
+        choices.append([slots] if group.get("gtype") == 1 else [[slot] for slot in slots])
+    combinations = [[]]
+    for component_choices in choices:
+        combinations = [base + option for base in combinations for option in component_choices]
+    candidates = []
+    for slots in combinations:
+        candidate = dict(group)
+        candidate["slots"] = slots
+        candidate["free"] = min(slot["free"] for slot in slots)
+        candidates.append(candidate)
+    return candidates
 
 
 def group_conflicts(group, chosen_slots):
@@ -131,16 +167,18 @@ def recommend(data, prefer_orgtype, fixes=None):
     # pre-score groups per course
     options = []
     for c in data:
+        candidates = [candidate for group in c["groups"]
+                      for candidate in selection_candidates(group)]
         if c["courseid"] in fixes:
             want = fixes[c["courseid"]]
-            opts = [(g, 10 ** 6) for g in c["groups"] if g["gid"] == want]
+            opts = [(g, 10 ** 6) for g in candidates if g["gid"] == want]
             if not opts:
                 print(f"  ⚠ --fix {c['courseid']}={want}: group not found, using all")
                 opts = []
-            options.append(opts if opts else [(g, 0) for g in c["groups"]])
+            options.append(opts if opts else [(g, 0) for g in candidates])
             continue
         scored = []
-        for g in c["groups"]:
+        for g in candidates:
             score = 0
             if g["orgtype"] == prefer_orgtype:
                 score += 100

@@ -238,6 +238,44 @@ Report: `bypass_findings.md`
 ### New intel
 - GPA: `studentGPA(pid:1001292142)` → 3.5, 93/96 credits
 - bankAccounts = school payment accounts; card/list = student ID card
+
+## Session 8 — 2026-08-09 (Dashboard UI/UX Redesign)
+
+### Shipped
+- Rebuilt the dashboard as a guided, responsive course helper in `dashboard.html`
+- Replaced raw bot controls with one context-aware recommended action
+- Added plain-language registration states, course-pressure labels, and fee/waitlist explanations
+- Added a three-step onboarding guide and hid technical logs behind an optional details panel
+- Added explicit confirmation before real SISi changes; dry-run actions are clearly marked as safe practice
+- Added bot mode feedback and a stop control for dashboard-started automatic tasks
+- Redesigned the visual planner with accessible group buttons, conflict count, day names, and a responsive timetable
+- Clarified that planner picks are visual and the bot independently chooses the best available group
+- Added mobile layouts, keyboard focus styling, reduced-motion support, safe HTML escaping, and friendly expired-login guidance
+
+### Verification
+- `python3 -m py_compile dashboard.py` passes
+- `git diff --check` passes
+- Playwright verified live home data, planner loading, auto-pick, confirmation dialog, and 390px mobile layout
+
+## Session 9 — 2026-08-09 (Personal UI + Component Schedule Selection)
+
+### Shipped
+- Removed the dashboard's marketing headline and renamed the navigation to simple `Status` and `Schedule` views
+- Replaced hook-style status copy with direct open/closed messages
+- Rebuilt schedule selection to mirror the SISi SPA: choose the lecture group first, then choose its seminar/lab component
+- Preserved parallel-group exceptions where one choice includes several required meetings
+- Passed completed dashboard choices into both dry-run and live bot commands as validated schedule HIDs
+- Updated `best_group()` so automatic selection chooses exactly one option per component instead of submitting every seminar/lab
+- Strictly excluded Hovd/regional schedules for this Ulaanbaatar setup; there is no regional fallback
+- Replaced the greedy auto-picker with a complete combination search that minimizes timetable conflicts
+
+### Verification
+- Live read verified ICSI311 selects one lecture + one lab (`221474`, `221478`)
+- Live read verified ICSI265 selects one lecture + one seminar (`222494`, `222495`)
+- Live read verified LING100 preserves both required parallel-group lecture meetings
+- Live read verified Hovd-only ICSI464 produces no selectable Ulaanbaatar option
+- Playwright verified lecture → lab reveal, completed-course count, Hovd notice, auto-pick, and zero browser console errors
+- Dashboard `Check readiness` dry-run passed the exact chosen HIDs to `sisi_bot.py`; no writes were sent
 - Questionnaire bank exposed (getQuestions); CORS * on dispatcher+GraphQL
 - studsuccess/journal/legacy: gated or empty
 
@@ -298,3 +336,13 @@ Added visual Planner tab to dashboard.py:
 - Mass-lecture day picker (FNDP100 choose your day)
 - Verified: toggle ICSI265 → conflicts 6↔4; autoPick selects 6 groups w/ 6 conflicts
 - Dashboard restarted on :8666 (alive)
+
+## Session 11 — 2026-08-09 (Bagsh Space schedule integration)
+
+- Added `/api/bagsh`, a local proxy to Bagsh Space's public schedule calculator
+- The automatic schedule button tries Bagsh alternatives first and matches
+  exact SISi HIDs to lecture + seminar/lab combinations in the dashboard
+- The complete local conflict search remains the automatic fallback
+- Only the planned public course and unit IDs are sent; no SISi token, cookie,
+  student identity, or saved group choice is shared
+- Hovd alternatives are discarded before reaching the dashboard

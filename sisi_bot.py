@@ -114,7 +114,7 @@ def checks_ready(client):
 
 
 # ── Selection execution ──────────────────────────────────
-def select_courses(client, course_ids, dry_run, pay_ok):
+def select_courses(client, course_ids, dry_run, pay_ok, schedule_choices=None):
     """Execute the selection plan. Returns summary dict."""
     col = Collector(client)
     sih = client.sih
@@ -137,10 +137,12 @@ def select_courses(client, course_ids, dry_run, pay_ok):
         cid = c["courseid"]
         log(f"→ {c['subjectid']} ({cid}): checking schedule...")
         sched = col.schedules(cid)
-        bg = best_group(c, sched, chosen_hids, c.get("studOrgtype"))
+        preferred = (schedule_choices or {}).get(str(cid)) or (schedule_choices or {}).get(cid)
+        bg = best_group(c, sched, chosen_hids, c.get("studOrgtype"), preferred)
         if not bg:
-            log(f"   ⚠ no usable group (schedule missing/empty) — skipping")
-            results["errors"].append(f"{c['subjectid']}: no group")
+            reason = "chosen schedule is no longer available" if preferred else "no Ulaanbaatar group"
+            log(f"   ⚠ {reason} — skipping")
+            results["errors"].append(f"{c['subjectid']}: {reason}")
             continue
         group = bg["group"]
         scheds = bg["scheds"]
@@ -228,7 +230,7 @@ def select_courses(client, course_ids, dry_run, pay_ok):
 
 
 # ── Monitor loop ─────────────────────────────────────────
-def monitor(client, course_ids, every, dry_run, pay_ok):
+def monitor(client, course_ids, every, dry_run, pay_ok, schedule_choices=None):
     log(f"👁 monitoring selection window every {every}s "
         f"(dry_run={dry_run}, targets={course_ids or 'auto'})")
     notify("SISi Bot armed — monitoring selection window")
@@ -249,7 +251,7 @@ def monitor(client, course_ids, every, dry_run, pay_ok):
                     notify(f"🎉 SELECTION WINDOW IS OPEN — selecting now!")
                     fired = True
                 log("🚀 executing selection plan")
-                res = select_courses(client, course_ids, dry_run, pay_ok)
+                res = select_courses(client, course_ids, dry_run, pay_ok, schedule_choices)
                 if dry_run:
                     log("🏁 dry-run — set --select (or remove --dry-run) to actually select")
                     return
@@ -281,7 +283,14 @@ def main():
     ap.add_argument("--every", type=int, default=POLL_DEFAULT, help="poll interval seconds")
     ap.add_argument("--courses", default="", help="comma-separated course ids (default: all plan)")
     ap.add_argument("--pay-ok", action="store_true", help="allow confirming courses with fee>0")
+    ap.add_argument("--schedule-json", default="", help=argparse.SUPPRESS)
     args = ap.parse_args()
+    try:
+        schedule_choices = json.loads(args.schedule_json) if args.schedule_json else {}
+    except (json.JSONDecodeError, TypeError):
+        ap.error("--schedule-json must be a JSON object")
+    if not isinstance(schedule_choices, dict):
+        ap.error("--schedule-json must be a JSON object")
 
     try:
         client = Client()
@@ -301,9 +310,9 @@ def main():
     log(f"═══════ SISi Bot start — mode={mode} targets={course_ids} ═══════")
 
     if mode == "monitor":
-        monitor(client, course_ids, args.every, args.dry_run, args.pay_ok)
+        monitor(client, course_ids, args.every, args.dry_run, args.pay_ok, schedule_choices)
     else:
-        select_courses(client, course_ids, args.dry_run, args.pay_ok)
+        select_courses(client, course_ids, args.dry_run, args.pay_ok, schedule_choices)
 
 
 if __name__ == "__main__":
