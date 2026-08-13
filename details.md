@@ -495,3 +495,32 @@ User asked: "what if access token resets just before sched selection begins?"
 - Refresh token ~1h before the announced open time (8h lifetime = plenty of margin).
 - Leave `run_bot.sh` (or dashboard ARM) running — it now survives token death
   and auto-resumes the moment you refresh. The TTL warnings tell you when.
+
+## Session 16 — 2026-08-13 (Automatic token refresh — auto_refresh.py)
+
+User asked: "is there automatic way to refresh token?"
+
+### Findings on the refresh mechanism
+- Silent re-auth depends on the auth.num.edu.mn SSO cookie `cookiesession1`
+  (HttpOnly, Secure, max-age 1yr). Authorize URL with a live session → 302 to
+  stud-sisi signin.html#access_token=...&expires_in=28800 (8h, implicit flow,
+  NO refresh token).
+- No OIDC discovery (`/.well-known/openid-configuration` → 404). Custom OAuth.
+- Pure-requests replay fails (browser TLS/cookie binding) — so a real browser
+  (or browser-profile cookie) is required.
+
+### Built: auto_refresh.py (fully automatic after one login)
+- Uses Selenium + Chrome with a PERSISTENT profile `~/.sisi_browser`.
+- `--login` = one-time headed login (saves the SSO session).
+- `--check` = headless silent refresh only if <1h remains.
+- `--force` = refresh now. `--daemon N` = poll continuously, refresh when <1h.
+- Extracts token from URL fragment OR localStorage; verifies via IDP /Me;
+  writes auth_data.json with new machine-readable `expires_epoch`.
+- Verified: --check skips when 7.4h valid; --force headless gracefully reports
+  "no SSO session — run --login" (fresh profile).
+
+### Bot integration (self-healing)
+- `sisi_bot.token_ttl()` now prefers `expires_epoch`.
+- Monitor loop: when 0 < ttl < 1h, calls `auto_refresh.py --check` (max once/30m),
+  then reloads the client. So with a one-time `--login`, the bot keeps its own
+  token alive indefinitely — no manual refreshes, even if the window opens days out.

@@ -51,6 +51,7 @@ POLL_DEFAULT = 20  # seconds between window checks
 
 AUTH_DATA_FILE = ROOT / "auth_data.json"
 _auth_mtime = None
+_last_autorefresh = 0.0
 
 
 def _fresh_client():
@@ -239,6 +240,10 @@ def token_ttl():
     """Remaining seconds until the token in auth_data.json expires (None if unknown)."""
     try:
         data = json.loads(AUTH_DATA_FILE.read_text(encoding="utf-8"))
+        # prefer the machine-readable epoch written by auto_refresh.py
+        ep = data.get("expires_epoch")
+        if ep:
+            return int(ep) - time.time()
         exp = (data.get("expires_in") or "").strip()
         m = re.match(r"(\w{3}) (\w{3}) (\d{1,2}) (\d{4}) (\d{2}):(\d{2}):(\d{2})", exp)
         if not m:
@@ -277,6 +282,21 @@ def monitor(client, course_ids, every, dry_run, pay_ok, schedule_choices=None):
                     warned_15m = True
                 elif ttl < 3600 and ttl >= 900:
                     log(f"⚠ token expires in ~{int(ttl // 3600)}h — refresh before the window opens")
+            # self-heal: if a saved browser session exists, refresh the token
+            # automatically when it drops under 1h (once per 30 min max).
+            global _last_autorefresh
+            if ttl is not None and 0 < ttl < 3600 and time.time() - _last_autorefresh > 1800:
+                _last_autorefresh = time.time()
+                log("🔄 token <1h — attempting auto-refresh")
+                try:
+                    import subprocess
+                    subprocess.run([sys.executable, str(ROOT / "auto_refresh.py"), "--check"],
+                                   timeout=180)
+                    client = _fresh_client()
+                    ttl = token_ttl()
+                    log(f"   ✓ auto-refresh ok — token valid for {ttl / 3600:.1f}h" if ttl else "   ✓ auto-refresh ok")
+                except Exception as e:
+                    log(f"   auto-refresh unavailable ({e}) — run refresh_auth.py manually")
             open1, m1 = window_open(client)
             open2, nonempty = checks_ready(client)
             if token_dead:

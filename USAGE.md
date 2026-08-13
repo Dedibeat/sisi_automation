@@ -98,8 +98,19 @@ and student identity, authentication, and saved group choices stay local.
 
 ---
 
-## 🔄 4. refresh_auth.py — keep the token alive (EVERY ~8h)
+## 🔄 4. refresh_auth.py / auto_refresh.py — keep the token alive (EVERY ~8h)
 
+**Automatic (preferred — one-time setup):**
+```bash
+python3 auto_refresh.py --login      # ONE TIME: sign in once in the Chrome window
+python3 auto_refresh.py --daemon 900 # then this keeps the token alive forever
+#   → refreshes whenever <1h remains; writes auth_data.json;
+#     sisi_bot/dashboard reload it automatically.
+```
+The login session is saved in `~/.sisi_browser` and reused headlessly.
+The bot also self-heals: with <1h left it calls auto_refresh.py on its own.
+
+**Manual fallback (if you prefer):**
 ```bash
 python3 refresh_auth.py
 # → browser opens authorize URL, silently redirects
@@ -127,8 +138,9 @@ nohup ./run_bot.sh > /dev/null 2>&1 &   # run in background
    exact payloads it will fire, so you know the plan.
 3. **Arm it:** `python3 sisi_bot.py --monitor` (or dashboard ARM button) and walk away.
    It notifies you the instant the window opens and selects everything.
-4. **Every ~7h:** `python3 refresh_auth.py` (or keep a terminal on `./run_bot.sh` and
-   refresh when it complains).
+4. **Token:** run `python3 auto_refresh.py --login` once, then
+   `python3 auto_refresh.py --daemon 900` (or let the bot self-heal). No more
+   manual refreshes.
 5. **When window opens:** verify in `bot.log` → check `redis-get-student-confirmed-course`
    via dashboard or `sisi.py`.
 
@@ -136,5 +148,6 @@ nohup ./run_bot.sh > /dev/null 2>&1 &   # run in background
 
 ## ⚠️ Notes
 - All writes only touch YOUR account. No paid-course confirmation without `--pay-ok`.
-- If `bot.log` says "token expired" → run `refresh_auth.py` and the monitor keeps going.
+- If `bot.log` says "token expired" → run `refresh_auth.py` (or set up
+  `auto_refresh.py --daemon` once so it never happens).
 - Token lifetime is 8h; `auth_data.json` is gitignored (contains your identity).
