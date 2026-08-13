@@ -191,19 +191,19 @@ def recommend(data, prefer_orgtype, fixes=None):
     best = None
     best_key = None
     n = len(options)
-    # iterative search over combinations (3^n max, n<=7)
-    stack = [([], [])]  # (picked_groups, chosen_slots)
+    # iterative search over combinations (3^n max, n<=7).
+    # running_conf is accumulated incrementally: each new group is only
+    # checked against PREVIOUSLY chosen slots (no self-overlap counting).
+    stack = [([], [], 0)]  # (picked_groups, chosen_slots, running_conf)
     while stack:
-        picks, slots = stack.pop()
+        picks, slots, running_conf = stack.pop()
         idx = len(picks)
         if idx == n:
-            total_conf = 0
+            total_conf = running_conf
             total_score = 0
             for g in picks:
                 if g is None:
                     continue
-                conf, _ = group_conflicts(g, slots)
-                total_conf += conf
                 if g["orgtype"] == prefer_orgtype:
                     total_score += 100
                 if g["free"] > 0:
@@ -216,34 +216,29 @@ def recommend(data, prefer_orgtype, fixes=None):
             continue
         for g, _ in options[idx]:
             conf, used = group_conflicts(g, slots)
-            stack.append((picks + [g], slots + used))
+            stack.append((picks + [g], slots + used, running_conf + conf))
         if not options[idx]:
             # course has no groups — only one option: none
-            stack.append((picks + [None], slots))
+            stack.append((picks + [None], slots, running_conf))
 
     # build result objects
     chosen = []
     for i, c in enumerate(data):
         g = best[i] if best else None
         conf, used = group_conflicts(g, []) if g else (0, [])
-        # compute conflicts vs other chosen courses
+        # compute conflicts vs other chosen courses (the actual clashing slots)
         others = [best[j] for j in range(len(best)) if j != i]
         other_slots = []
         for og in others:
             if og is None:
                 continue
-            if multi_day_lecture(og):
-                other_slots.append(og["slots"][0])
-            else:
-                other_slots.extend(og["slots"])
-        conf, used = group_conflicts(g, other_slots) if g else (0, [])
-        # multi-day: report the chosen day
-        chosen_day = None
-        if g and multi_day_lecture(g):
-            best_slot = min(g["slots"], key=lambda s: sum(1 for cs in other_slots if overlaps(s, cs)))
-            chosen_day = (best_slot["day"], best_slot["time"])
-        chosen.append({**c, "pick": g, "conflicts": [] if conf == 0 else [g["slots"][0]],
-                       "chosen_day": chosen_day})
+            other_slots.extend(og["slots"])
+        clash = []
+        if g:
+            clash = [s for s in g["slots"]
+                     if any(overlaps(s, cs) for cs in other_slots)]
+        chosen.append({**c, "pick": g, "conflicts": clash,
+                       "chosen_day": None})
     return chosen
 
 
