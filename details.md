@@ -379,3 +379,29 @@ auth_data.json token expired Aug 09 23:06 (now Aug 13). DevTools Chrome has
 NO live NUM SSO session, so I cannot silent-refresh. USER ACTION NEEDED:
 run `python3 refresh_auth.py` on a machine/browser already logged into
 auth.num.edu.mn. The bagsh + planner live paths need a valid token to re-verify.
+
+## Session 13 — 2026-08-13 (Token refreshed — full toolkit re-verified live)
+
+User refreshed the token (expires Aug 13 19:21:50, 8h). Re-verified EVERYTHING
+that the redesign depends on:
+
+### Verified live (all pass)
+- Token valid → Client resolves Dugarjantsan Bilguun, sih correct
+- plan_groups.py component model: ICSI311 group 35554 = cid1 lecture (221474)
+  + cid3 lab ×3 alternatives (221487/221478/221484); gtype=2 → pick 1 lec + 1 lab
+- Hovd exclusion: ICSI311 excluded=1, ICSI464 excluded=1 (only Khovd → no UB option)
+- Parallel group: LING100 gtype=1 keeps BOTH required lectures (220188 Лхагва + 220187 Пүрэв)
+- unitid/cid/acid populated per slot (FNDP100→1001032, ICSI311/310/265→1002076, LING100→1001291)
+- plan_groups.py end-to-end: 3 conflicts (down from 4 under old day-count heuristic)
+- dashboard /api/status (7 courses), /api/planner (7 courses, fields populated),
+  /api/bagsh (10 alternatives, 5 course_count) all live
+- sisi_bot.py --schedule-json passthrough: dry-run matched ICSI311→[221474,221478],
+  LING100→[220188,220187] with correct crequest payloads (groupid=plan groupid 30496/30273)
+- Browser Schedule view + Bagsh auto-pick: "4 course choices matched directly",
+  5/5 scheduled courses picked, 1 conflict; 8 component selections
+- Dashboard shows "Signed in as Dugarjantsan Bilguun", "Registration is closed"
+
+### Notes
+- crequest groupid = PLAN groupid (30496), NOT schedule group id (35554) —
+  confirmed correct SPA payload shape
+- Token now expires 19:21:50 — refresh again before then if needed
