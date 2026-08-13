@@ -34,6 +34,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import datetime
@@ -97,6 +98,8 @@ def window_open(client):
                 return True, m
             return False, m
         return False, m
+    except AuthExpired:
+        raise
     except Exception as e:
         log(f"⚠ window check error: {e}")
         return False, {}
@@ -109,6 +112,8 @@ def checks_ready(client):
         nonempty = [c for c in plan if isinstance(c.get("courseChecks"), dict)
                     and c["courseChecks"].get("errorCode") != -1]
         return len(nonempty) > 0, nonempty
+    except AuthExpired:
+        raise
     except Exception:
         return False, []
 
@@ -230,16 +235,54 @@ def select_courses(client, course_ids, dry_run, pay_ok, schedule_choices=None):
 
 
 # ── Monitor loop ─────────────────────────────────────────
+def token_ttl():
+    """Remaining seconds until the token in auth_data.json expires (None if unknown)."""
+    try:
+        data = json.loads(AUTH_DATA_FILE.read_text(encoding="utf-8"))
+        exp = (data.get("expires_in") or "").strip()
+        m = re.match(r"(\w{3}) (\w{3}) (\d{1,2}) (\d{4}) (\d{2}):(\d{2}):(\d{2})", exp)
+        if not m:
+            return None
+        _, mon, day, yr, hh, mm, ss = m.groups()
+        months = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
+                  "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
+        if mon not in months:
+            return None
+        exp_dt = datetime.datetime(int(yr), months[mon], int(day),
+                                   int(hh), int(mm), int(ss),
+                                   tzinfo=datetime.timezone(datetime.timedelta(hours=8)))
+        now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+        return (exp_dt - now).total_seconds()
+    except Exception:
+        return None
+
+
 def monitor(client, course_ids, every, dry_run, pay_ok, schedule_choices=None):
     log(f"👁 monitoring selection window every {every}s "
         f"(dry_run={dry_run}, targets={course_ids or 'auto'})")
     notify("SISi Bot armed — monitoring selection window")
     fired = False
+    token_dead = False
+    dead_since = 0.0
+    warned_15m = False
     while True:
         try:
             client = _fresh_client()  # reload token if auth_data.json changed
+            ttl = token_ttl()
+            if ttl is not None:
+                if ttl <= 0:
+                    log("❌ token in auth_data.json is past expiry — expect 401")
+                elif ttl < 900 and not warned_15m:
+                    log(f"⚠ token expires in {int(ttl // 60)} min — run refresh_auth.py")
+                    warned_15m = True
+                elif ttl < 3600 and ttl >= 900:
+                    log(f"⚠ token expires in ~{int(ttl // 3600)}h — refresh before the window opens")
             open1, m1 = window_open(client)
             open2, nonempty = checks_ready(client)
+            if token_dead:
+                log("♻ token is valid again — monitoring resumed")
+                token_dead = False
+                warned_15m = False
             status = "OPEN" if (open1 or open2) else "closed"
             t = datetime.datetime.now().strftime("%H:%M:%S")
             extra = ""
@@ -266,9 +309,17 @@ def monitor(client, course_ids, every, dry_run, pay_ok, schedule_choices=None):
             log("👋 stopped")
             return
         except AuthExpired:
-            log("❌ token expired — run: python3 refresh_auth.py")
-            notify("SISi Bot: token expired — run refresh_auth.py")
-            return
+            now = time.time()
+            if not token_dead:
+                log("❌ TOKEN EXPIRED — bot is BLIND until you refresh")
+                notify("SISi Bot: TOKEN EXPIRED — run refresh_auth.py NOW")
+                token_dead = True
+                dead_since = now
+            elif now - dead_since > 600:
+                log("⏳ still waiting for token refresh (run refresh_auth.py)")
+                notify("SISi Bot: still waiting for token refresh")
+                dead_since = now
+            # keep polling — _fresh_client() reloads the new token once you refresh
         except Exception as e:
             log(f"⚠ monitor error: {e}")
         time.sleep(every)
@@ -312,7 +363,11 @@ def main():
     if mode == "monitor":
         monitor(client, course_ids, args.every, args.dry_run, args.pay_ok, schedule_choices)
     else:
-        select_courses(client, course_ids, args.dry_run, args.pay_ok, schedule_choices)
+        try:
+            select_courses(client, course_ids, args.dry_run, args.pay_ok, schedule_choices)
+        except AuthExpired:
+            print("❌ Token expired — run: python3 refresh_auth.py")
+            sys.exit(1)
 
 
 if __name__ == "__main__":

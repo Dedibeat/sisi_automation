@@ -89,6 +89,8 @@ class Client:
         if self._identity and not refresh:
             return self._identity
         r = self._session.get(f"{IDP_BASE}/resource/Me", timeout=30)
+        if r.status_code == 401:
+            raise AuthExpired("Token expired or invalid (IDP /Me 401)")
         r.raise_for_status()
         self._identity = {item["Type"]: item["Value"] for item in r.json()}
         return self._identity
