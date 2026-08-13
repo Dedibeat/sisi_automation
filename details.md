@@ -460,3 +460,38 @@ priv_hash (v4 random UUID). Every automated leak source is now verified closed:
 teach-sisi rosters (teacher auth, unforgeable), GraphQL (sih-keyed), dispatcher
 (sih-keyed), news (no UUIDs), UUID enumeration (v4). Remaining theoretical
 vectors: shared deep-links (non-automated) and a real teacher-token compromise.
+
+## Session 15 — 2026-08-13 (Token-expiry resilience — critical fix)
+
+User asked: "what if access token resets just before sched selection begins?"
+
+### The bug (real, silent-failure)
+- `window_open()`/`checks_ready()` swallowed ALL exceptions (`except Exception`)
+  → when the token expired, `me()` raised `HTTPError` (raise_for_status on /Me
+  401), which was caught → bot returned "window=closed" forever with a DEAD
+  token. The monitor's own `except AuthExpired: return` was DEAD CODE.
+- Net effect: token expiry at the critical moment = bot goes blind and NEVER
+  fires selection, with NO alert to the user.
+
+### The fix (3 layers)
+1. `sisi.Client.me()` now raises `AuthExpired` on /Me 401 (was HTTPError) —
+   single source of truth for "token dead".
+2. `window_open()`/`checks_ready()` re-raise `AuthExpired` (no longer swallow).
+3. `monitor()` on `AuthExpired`: logs + desktop-notifies LOUDLY, then KEEPS
+   POLLING (does not exit) — `_fresh_client()` reloads auth_data.json each
+   loop, so the instant the user runs `refresh_auth.py`, the bot auto-recovers
+   and logs "♻ token is valid again — monitoring resumed". Re-notifies every
+   10 min while dead.
+4. Added `token_ttl()` — parses expires_in from auth_data.json, warns at
+   <1h and <15min, and flags past-expiry before the 401 hits.
+5. `--select` path now prints a friendly "run refresh_auth.py" instead of a traceback.
+
+### Verified
+- bogus token → window_open raises AuthExpired (not swallowed) ✅
+- token_ttl() = 7.51h remaining (matches 19:21:50 expiry) ✅
+- monitor dry-run polls "window=closed" normally with valid token ✅
+
+### Playbook for the real window
+- Refresh token ~1h before the announced open time (8h lifetime = plenty of margin).
+- Leave `run_bot.sh` (or dashboard ARM) running — it now survives token death
+  and auto-resumes the moment you refresh. The TTL warnings tell you when.
