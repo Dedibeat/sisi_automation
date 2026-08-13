@@ -346,3 +346,36 @@ Added visual Planner tab to dashboard.py:
 - Only the planned public course and unit IDs are sent; no SISi token, cookie,
   student identity, or saved group choice is shared
 - Hovd alternatives are discarded before reaching the dashboard
+
+## Session 12 — 2026-08-13 (Reviewed & committed the redesign)
+
+Someone (external pass) reworked the dashboard + planner. I reviewed, verified,
+and committed it (f960a35). Summary of what changed and my verification:
+
+### Changes received
+- `dashboard.html` — new external, accessible, mobile-friendly frontend
+  (Status / Schedule views, confirmation modals, toast, focus styles,
+  reduced-motion, HTML escaping, expired-login guidance)
+- `dashboard.py` — now loads PAGE from dashboard.html; added `/api/bagsh`
+  (Bagsh Space timetable calculator proxy), `/api/stop`, bot process/mode
+  tracking, `--schedule-json` passthrough
+- `plan_groups.py` — Hovd/regional schedules excluded; slots now carry
+  unitid/cid/acid/gtype/parentid; `selection_candidates()` (component
+  cardinality: lecture → seminar/lab) replaces the multi-day-lecture guess
+- `sisiprep.py` — `best_group()` rewritten to pick one option per component,
+  exclude Hovd, filter by preferred HIDs
+- `sisi_bot.py` — `--schedule-json` (pin exact HIDs), better skip reasons
+
+### My verification
+- py_compile passes on all 4 scripts; git diff --check clean
+- dashboard.html served correctly; Status view shows graceful 401 →
+  "run python3 refresh_auth.py" guidance (verified in browser)
+- Bagsh Space API `POST https://bagsh.space/api/huvaari/calculate` responds
+  with valid schedules (hid/room/capacity) for courseId 26013
+- Committed f960a35; working tree clean
+
+### ⚠ Token expired
+auth_data.json token expired Aug 09 23:06 (now Aug 13). DevTools Chrome has
+NO live NUM SSO session, so I cannot silent-refresh. USER ACTION NEEDED:
+run `python3 refresh_auth.py` on a machine/browser already logged into
+auth.num.edu.mn. The bagsh + planner live paths need a valid token to re-verify.
