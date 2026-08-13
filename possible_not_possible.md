@@ -56,7 +56,7 @@
 | Question | What it needs |
 |----------|--------------|
 | Does the server re-validate `isstart`/`isok` on writes when window is OPEN? (findings F1–F6) | window must open |
-| Can `teach-sisi getGroupStudents` return student rosters (with privHashes)? | courses assigned (term start) |
+| ~~Can `teach-sisi getGroupStudents` return student rosters (with privHashes)?~~ | **CLOSED** — teach-sisi validates Bearer against IDP: forged access() JWT → 401 "Authorization denied"; student token returns [] (session 14) |
 | Do GraphQL plan mutations bind identity cross-user? | window open + another sih |
 | SSRS report endpoints (`report.aspx?q=/sisiSSRS/...`) | right params (currently 500) |
 | Student privHash leak sources (shared studPlan links, etc.) | the missing link — none found yet |
