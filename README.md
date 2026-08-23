@@ -111,3 +111,12 @@ auth.num.edu.mn ──OAuth2──▶ access_token (8h)
 
 Everything is documented in `exploration_report.md` and
 `findings_exploitable.md`. This toolkit only touches your own account.
+
+## 📅 Selection day status (2026-08-23)
+
+All four target courses selected successfully during the 11:00–15:00 window
+(LING100, ICSI311, FNDP100, ICSI265) with the exact groups picked in the
+planner. Confirmation (Баталгаажуулах) is a separate web-UI step — see
+`SESSION_2026-08-23_SELECTION.md` for the full runbook, live findings
+(early isstart flip, req_id-without-success-signal, invoice-bound confirm)
+and the staff-role permission analysis.
