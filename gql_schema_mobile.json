@@ -1,0 +1,5681 @@
+{
+ "queryType": {
+  "name": "Query"
+ },
+ "mutationType": {
+  "name": "Mutation"
+ },
+ "types": [
+  {
+   "name": "Query",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "me",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "academicLevels",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "studentCreditLimits",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "academicLevelByID",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Byte",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbTpAcademiclevel",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "currentYearSemConst",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Calendar",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "testGPA",
+     "args": [
+      {
+       "name": "sid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Long",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "cnt",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Decimal",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "student",
+     "args": [
+      {
+       "name": "sih",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "StudentType",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "studentGPA",
+     "args": [
+      {
+       "name": "sih",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "pid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Long",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DimStudentGpa",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "studentCurriculumGroups",
+     "args": [
+      {
+       "name": "sih",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "mode",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Byte",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "studentFinalTranscripts",
+     "args": [
+      {
+       "name": "sid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Long",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "studentLastTranscripts",
+     "args": [
+      {
+       "name": "sid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Long",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "studentGroupCourses",
+     "args": [
+      {
+       "name": "sih",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "groupid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "freeCurid",
+       "type": {
+        "name": "Int",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "studentCurriculumCoursesRelation",
+     "args": [
+      {
+       "name": "sih",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "studentFreeElectCurriculums",
+     "args": [
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "search",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "groupid",
+       "type": {
+        "name": "Int",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "studentCurriculumGroupCrule",
+     "args": [
+      {
+       "name": "sih",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "groupid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "curriculumGroups",
+     "args": [
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "isFreeElect",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "groupCourses",
+     "args": [
+      {
+       "name": "groupid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "curriculumCoursesRelation",
+     "args": [
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "curriculumCoursesRelationTree",
+     "args": [
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "curriculumCourseRelationTree",
+     "args": [
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "courseid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "studentPlanSemesters",
+     "args": [
+      {
+       "name": "sih",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "where",
+       "type": {
+        "name": "PlanSemesterFilterInput",
+        "kind": "INPUT_OBJECT",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "studentPlanSemesterPossiblesems",
+     "args": [
+      {
+       "name": "sih",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "courseStatistic",
+     "args": [
+      {
+       "name": "yr",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "sem",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Byte",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "courseid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "CourseStatistic",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "curriculumPlanModel",
+     "args": [
+      {
+       "name": "curid",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Mutation",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "addStudentPlanSemester",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "AddPlanSemesterInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "AddPlanSemesterPayload",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "deleteStudentPlanSemester",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "DeletePlanSemesterInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DeletePlanSemesterPayload",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "addStudentPlanCourse",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "AddPlanCourseInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "AddPlanCoursePayload",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "deleteStudentPlanCourse",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "DeletePlanCourseInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DeletePlanCoursePayload",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "moveStudentPlanCourse",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "MovePlanCourseInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "MovePlanCoursePayload",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "modifyStudentPlanCourse",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "ModifyPlanCourseInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "ModifyPlanCoursePayload",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "access",
+     "args": [
+      {
+       "name": "privateHash",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "UUID",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "__Directive",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "name",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "description",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "locations",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "args",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "isRepeatable",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "__DirectiveLocation",
+   "kind": "ENUM",
+   "fields": null
+  },
+  {
+   "name": "__EnumValue",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "name",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "description",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "isDeprecated",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "deprecationReason",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "__Field",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "name",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "description",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "args",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "type",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "__Type",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "isDeprecated",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "deprecationReason",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "__InputValue",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "name",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "description",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "type",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "__Type",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "defaultValue",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "__Schema",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "description",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "types",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "queryType",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "__Type",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "mutationType",
+     "args": [],
+     "type": {
+      "name": "__Type",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subscriptionType",
+     "args": [],
+     "type": {
+      "name": "__Type",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "directives",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "__Type",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "kind",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "__TypeKind",
+       "kind": "ENUM"
+      }
+     }
+    },
+    {
+     "name": "name",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "description",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "fields",
+     "args": [
+      {
+       "name": "includeDeprecated",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    },
+    {
+     "name": "interfaces",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    },
+    {
+     "name": "possibleTypes",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    },
+    {
+     "name": "enumValues",
+     "args": [
+      {
+       "name": "includeDeprecated",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    },
+    {
+     "name": "inputFields",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    },
+    {
+     "name": "ofType",
+     "args": [],
+     "type": {
+      "name": "__Type",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "specifiedByURL",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "__TypeKind",
+   "kind": "ENUM",
+   "fields": null
+  },
+  {
+   "name": "StudentType",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "sid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "privateHash",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "publicHash",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "cardNr",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "lname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "lnamem",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "lnamemm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "hariyalah",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "fname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "fnamem",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "fnamemm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "gereenr",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "isgeree",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "id",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "programs",
+     "args": [
+      {
+       "name": "where",
+       "type": {
+        "name": "TbStudProgramFilterInput",
+        "kind": "INPUT_OBJECT",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbStudProgram",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "sid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "programId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkCurriculumId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "status",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkStudProgramType",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "parentSchool",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkTulburTurul",
+     "args": [],
+     "type": {
+      "name": "Byte",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "entranceType",
+     "args": [],
+     "type": {
+      "name": "Byte",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "startAcadSem",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "startAcadYr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "recnr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "empid",
+     "args": [],
+     "type": {
+      "name": "Long",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "fkStatusReason",
+     "args": [],
+     "type": {
+      "name": "Short",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "programDetail",
+     "args": [],
+     "type": {
+      "name": "TbProgram",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "statusDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbTpStudStatus",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "curriculumDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbCurriculum",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "programtypeDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbTpStudProgramType",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "parentSchoolDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbUnit",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbProgram",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "alevel",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "firstYear",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Short",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "homepage",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "isactive",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isadmit",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "mecsnr",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "name",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "namem",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "namemm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "programId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "salbarId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "academiclevelDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbTpAcademiclevel",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "semester",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbCurriculum",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "curId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkProgramUnitId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "firstYear",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Short",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "semester",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isactive",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "curtype",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isadmit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "comment",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "path",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "description",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "autoId",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "programType",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkRoute",
+     "args": [],
+     "type": {
+      "name": "Short",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "semesterDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbAcademicYear",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbTpStudStatus",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "fkMstat",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isTetgelegt",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isvisible",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "recNr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "status",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "statusm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbTpAcademiclevel",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "alevel",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "alevelm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "alvlcode",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "recNr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbTpStudProgramType",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "payorder",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "recNr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "typeName",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "typeNamen",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "DimStudentGpa",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "gpa",
+     "args": [],
+     "type": {
+      "name": "Decimal",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "gpa1",
+     "args": [],
+     "type": {
+      "name": "Decimal",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "gpaFinal",
+     "args": [],
+     "type": {
+      "name": "Decimal",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "gpoint",
+     "args": [],
+     "type": {
+      "name": "Decimal",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "gpointFinal",
+     "args": [],
+     "type": {
+      "name": "Decimal",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "offeredCred",
+     "args": [],
+     "type": {
+      "name": "Decimal",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "programid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "sid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "studLevel",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "totalCred",
+     "args": [],
+     "type": {
+      "name": "Decimal",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "StudentCurriculumGroup",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "categoryid",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "categoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "categoryorder",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "compcategoryid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "compcategoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "groupid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "groupname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "mincredit",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "ob",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "parentgroup",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "tsugluulsanCred",
+     "args": [],
+     "type": {
+      "name": "Float",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "sudaljbgaCred",
+     "args": [],
+     "type": {
+      "name": "Float",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "songosonCred",
+     "args": [],
+     "type": {
+      "name": "Float",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "childgroups",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "StudentCurriculumGroup",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "isFreeElect",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "courses",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CurriculumGroup",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "categoryid",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "categoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "categoryorder",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "isFreeElect",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "compcategoryid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "compcategoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "groupid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "groupname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "mincredit",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "ob",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "parentgroup",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "childgroups",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "CurriculumGroup",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "courses",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbTpProgramType",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "proType",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "proTypem",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "recNr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TSuName",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "courseId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "credit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkAcademicLevel",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isPublic",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "semStamp",
+     "args": [],
+     "type": {
+      "name": "Byte",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subject",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subjectId",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subjectm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subjectmm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "yearStamp",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Short",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "matchs",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "TbMatchCourse",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "lastModifiedUser",
+     "args": [],
+     "type": {
+      "name": "Long",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "autoId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkType",
+     "args": [],
+     "type": {
+      "name": "Byte",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "isCooperation",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "isNopcLab",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "units",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TSuNameUnit",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbUnit",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "abbrev",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "abbrevm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "abbrevmm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "homepage",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "id",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isactive",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "name",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "namem",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "namemm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "orgtype",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "parentunit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbAcademicYear",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "isactive",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "issched",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "orderNumber",
+     "args": [],
+     "type": {
+      "name": "Byte",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "recNr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "semName",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "semNamem",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbStudentPlanSemester",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "acadSemester",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "acadYear",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkCurriculumId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkProgramId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "nrSemester",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "pkId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "recDate",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DateTime",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "recUserId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "sid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "credits",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "PlanSemesterCred",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "semesterDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbAcademicYear",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "courses",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    },
+    {
+     "name": "coursesByGroup",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "PlanSemesterCred",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "plancred",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "offeredcred",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "totalcred",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "PlanSemesterGroups",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "categoryid",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "categoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "categoryorder",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "compcategoryid",
+     "args": [],
+     "type": {
+      "name": "Byte",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "compcategoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "groupid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "groupname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "courses",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "PlanSemesterCourses",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "PlanSemesterCourses",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "groupid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "status",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "statusm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "courseid",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "credit",
+     "args": [],
+     "type": {
+      "name": "Float",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subjectid",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subjectm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "hasRelation",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "relatedCourses",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    },
+    {
+     "name": "comment",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "planCourseId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "LastCourseRelation",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "courseid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "preCoursesOr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "PreCourseRelation",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "subjectname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "credit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "subjectid",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "preSubjectname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "preCredit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "preSubjectid",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "PreCourseRelation",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "groupid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "preCoursesAnd",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "LastCourseRelation",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CourseRelation",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "courseid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "credit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "subjectid",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subjectname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "preCourseid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "preCredit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "preSubjectid",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "preSubjectname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "groupid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "compcategoryid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "compcategoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "preCompcategoryid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "preCompcategoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbMatchCourse",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "groupId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "oldCourse",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "newCourse",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "comment",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "newCourseNavigation",
+     "args": [],
+     "type": {
+      "name": "TSuName",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "newCourseDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "TSuName",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "pkId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "date",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DateTime",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "empId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "StudentGroupCourse",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "groupname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "courseId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "credit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "subjectId",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subjectm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "condition",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "message",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "matchs",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "TbMatchCourse",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "StudentCourseRelation",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "courseId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "credit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "subjectId",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subjectm",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "groupid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "preCourseid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "preCredit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "preSubjectid",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "preSubjectname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "curriculumGroupid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "curriculumGroupname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "condition",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "message",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "CourseStatistic",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "isTandalt",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "capacity",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "plannedCount",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "scheduledCount",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "chosenCount",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "befCounts",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "BefCourseStatistic",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CurriculumPlanModel",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "categoryid",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "categoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "categoryorder",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "compcategoryid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "compcategoryname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "courseName",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "groupName",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "semester",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Short",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "semesterName",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "comment",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "credit",
+     "args": [],
+     "type": {
+      "name": "Float",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "subjectid",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "PlanSemester",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "acadSemester",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "acadYear",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkCurriculumId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkProgramId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "nrSemester",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "pkId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "recDate",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DateTime",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "recUserId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "sid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "coursesByGroup",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "PlanSemesterGroups",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "credits",
+     "args": [],
+     "type": {
+      "name": "PlanSemesterCred",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "semesterDetail",
+     "args": [],
+     "type": {
+      "name": "TbAcademicYear",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "Boolean",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "String",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "Int",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "ApplyPolicy",
+   "kind": "ENUM",
+   "fields": null
+  },
+  {
+   "name": "Decimal",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "Long",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "Byte",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "Short",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "Float",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "DateTime",
+   "kind": "SCALAR",
+   "fields": null
+  },
+  {
+   "name": "BefCourseStatistic",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "befScheduledCount",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "befScheduledSemester",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "PlanSemesterFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "TbStudProgramFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableInt32OperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableInt64OperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableByteOperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableDateTimeOperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ListFilterInputTypeOfPlanSemesterGroupsFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "TbAcademicYearFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "PlanSemesterCredFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableNullableOfByteOperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableNullableOfInt64OperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableNullableOfInt16OperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "PlanSemesterGroupsFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "StringOperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "BooleanOperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableSingleOperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableNullableOfInt32OperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ListFilterInputTypeOfPlanSemesterCoursesFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "PlanSemesterCoursesFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ComparableNullableOfSingleOperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ListComparableInt32OperationFilterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "TSuNameUnit",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "recNr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "courseId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "departmentId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "branchId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "parentSchool",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "semester",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isMain",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "lastModifiedUser",
+     "args": [],
+     "type": {
+      "name": "Long",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "parentSchoolDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbUnit",
+       "kind": "OBJECT"
+      }
+     }
+    },
+    {
+     "name": "departmentDetail",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TbUnit",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ModifyPlanCourseInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "MovePlanCourseInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "DeletePlanCourseInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "AddPlanCourseInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "DeletePlanSemesterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "AddPlanSemesterInput",
+   "kind": "INPUT_OBJECT",
+   "fields": null
+  },
+  {
+   "name": "ModifyPlanCoursePayload",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "studentPlanCourse",
+     "args": [],
+     "type": {
+      "name": "TbStudentPlanCourse",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "errors",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "MovePlanCoursePayload",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "studentPlanCourse",
+     "args": [],
+     "type": {
+      "name": "TbStudentPlanCourse",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "errors",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "DeletePlanCoursePayload",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "studentPlanCourse",
+     "args": [],
+     "type": {
+      "name": "TbStudentPlanCourse",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "errors",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "AddPlanCoursePayload",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "studentPlanCourse",
+     "args": [],
+     "type": {
+      "name": "TbStudentPlanCourse",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "errors",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "DeletePlanSemesterPayload",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "studentPlanSemester",
+     "args": [],
+     "type": {
+      "name": "TbStudentPlanSemester",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "errors",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "AddPlanSemesterPayload",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "studentPlanSemester",
+     "args": [],
+     "type": {
+      "name": "TbStudentPlanSemester",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "errors",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "PlanSemesterYear",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "year",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "sems",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "PlanSemesterSem",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Crule",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "cruleType",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "cruleMessage",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "FreeElectUnit",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "parentName",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "curriculums",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": "FreeElectCurriculum",
+       "kind": "OBJECT"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "StudentTranscript",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "studentID",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "transcriptid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "recnrScc",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "courseActualID",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "offeredyr",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "offeredsem",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "courseID",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "credit",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "result_Word",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "main_Result_Word",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "mainWord",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "main_MainWord",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "creditGrant",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "main_CreditGrant",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "toonDun",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "main_ToonDun",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isComplete",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "main_IsComplete",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "calcGpa",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "main_CalcGpa",
+     "args": [],
+     "type": {
+      "name": "Boolean",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "programID",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "curid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "teacherID",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "time_stamp",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DateTime",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "totalScore",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fK_groupID",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "isLast",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "sem",
+     "args": [],
+     "type": {
+      "name": "Float",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "Calendar",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "currentYear",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "currentSem",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "orderNumber",
+     "args": [],
+     "type": {
+      "name": "Byte",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbTpStudCreditLimit",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "id",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "min",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "max",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkAcadLevel",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "FreeElectCurriculum",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "parentName",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "departmentName",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "curId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "curYear",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "curOrgtype",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "programName",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "mecsnr",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "academicLevel",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "programType",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "description",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "PlanSemesterSem",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "semid",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Byte",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "semname",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "UserError",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "message",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "code",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "TbStudentPlanCourse",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "pkId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkStudentPlanSemester",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkCompId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkGroupId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Int",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkCourseId",
+     "args": [],
+     "type": {
+      "name": "Int",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "fkStatus",
+     "args": [],
+     "type": {
+      "name": "Byte",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "recDate",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DateTime",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "recUserId",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Long",
+       "kind": "SCALAR"
+      }
+     }
+    },
+    {
+     "name": "fkTranscriptId",
+     "args": [],
+     "type": {
+      "name": "Long",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "comment",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "warning",
+     "args": [],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  }
+ ]
+}

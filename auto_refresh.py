@@ -31,6 +31,7 @@ import datetime
 from pathlib import Path
 
 from selenium import webdriver
+from selenium.common.exceptions import NoSuchWindowException, WebDriverException
 from selenium.webdriver.chrome.options import Options
 
 ROOT = Path(__file__).parent
@@ -47,6 +48,18 @@ AUTHORIZE_URL = (
     "&response_type=token"
 )
 DEFAULT_TTL = 28800  # 8h
+
+
+def _token_from_value(value):
+    """Extract an OAuth implicit-flow token from a URL or captured fragment."""
+    if not value:
+        return None
+    match = re.search(r"(?:^|[?#&])access_token=([^&#\s]+)", str(value))
+    if not match:
+        return None
+    token = match.group(1)
+    expires = re.search(r"(?:^|[?#&])expires_in=(\d+)", str(value))
+    return token, int(expires.group(1)) if expires else DEFAULT_TTL
 
 
 def token_ttl_seconds():
@@ -118,7 +131,54 @@ def _driver(headless):
     opts.add_argument("--no-sandbox")
     opts.add_argument("--disable-gpu")
     opts.add_argument("--window-size=1280,900")
-    return webdriver.Chrome(options=opts)
+    try:
+        return webdriver.Chrome(options=opts)
+    except WebDriverException as exc:
+        if "user data directory is already in use" in str(exc).lower():
+            raise RuntimeError(
+                f"browser profile {PROFILE} is already in use; close the SISi "
+                "auto-refresh window and try again"
+            ) from exc
+        raise RuntimeError(f"could not start Chrome: {exc}") from exc
+
+
+def _protect_signin_callback(driver):
+    """Capture signin.html before its script closes the OAuth callback tab.
+
+    The real callback page calls ``window.close()`` unconditionally after
+    notifying its opener.  A direct Selenium navigation has no opener, so the
+    page closes the only WebDriver window before the polling loop can read the
+    URL.  Chrome DevTools' new-document hook runs before page JavaScript and
+    lets us both retain the fragment and neutralize that close call.
+    """
+    driver.execute_cdp_cmd(
+        "Page.addScriptToEvaluateOnNewDocument",
+        {"source": r"""
+(() => {
+  try {
+    const fragment = window.location.hash || "";
+    if (fragment.includes("access_token=")) {
+      window.__sisi_auth_fragment = fragment;
+      window.name = "sisi-auth:" + fragment;
+    }
+  } catch (_) {}
+  try {
+    window.close = function () {};
+  } catch (_) {}
+})();
+"""},
+    )
+
+
+def _captured_browser_values(driver, url):
+    """Return token candidates from the URL and the callback guard."""
+    values = [url]
+    try:
+        values.append(driver.execute_script(
+            "return window.__sisi_auth_fragment || window.name || '';"))
+    except Exception:
+        pass
+    return values
 
 
 def refresh(interactive=False, wait=300):
@@ -130,19 +190,33 @@ def refresh(interactive=False, wait=300):
     """
     driver = _driver(headless=not interactive)
     try:
+        # Install this before navigating: signin.html closes itself as soon as
+        # its first script runs, so installing it after driver.get() is too
+        # late.
+        _protect_signin_callback(driver)
         driver.get(AUTHORIZE_URL)
         deadline = time.time() + wait
         token = None
         expires_in = DEFAULT_TTL
         while time.time() < deadline:
-            url = driver.current_url
-            # token may appear in the URL fragment before the SPA consumes it
-            m = re.search(r"[#&]access_token=([A-Za-z0-9_\-]+)", url)
-            if m:
-                token = m.group(1)
-                em = re.search(r"[#&]expires_in=(\d+)", url)
-                expires_in = int(em.group(1)) if em else DEFAULT_TTL
+            try:
+                url = driver.current_url
+            except NoSuchWindowException as exc:
+                raise RuntimeError(
+                    "the SSO callback window closed before its token could be captured"
+                ) from exc
+
+            # Check both the URL and the pre-document capture.  The callback
+            # page may remove its fragment while it hands the token to the
+            # opener, even when the close call is blocked.
+            for value in _captured_browser_values(driver, url):
+                parsed = _token_from_value(value)
+                if parsed:
+                    token, expires_in = parsed
+                    break
+            if token:
                 break
+
             # fallback: the SPA stores it in localStorage on stud-sisi
             try:
                 ls = driver.execute_script(
@@ -167,7 +241,12 @@ def refresh(interactive=False, wait=300):
             raise RuntimeError("timed out waiting for token")
         return token, expires_in
     finally:
-        driver.quit()
+        try:
+            driver.quit()
+        except Exception:
+            # signin.html can still race the final cleanup on older Chrome
+            # versions.  The token has already been captured at this point.
+            pass
 
 
 def do_refresh(interactive=False, force=False):

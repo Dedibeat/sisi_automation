@@ -19,13 +19,12 @@ Usage:
 """
 
 import argparse
+import errno
 import json
 import subprocess
 import sys
 import threading
 import datetime
-import urllib.error
-import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -47,7 +46,6 @@ _state = {
     "bot_mode": None,
 }
 _planner = {"data": None, "ts": None}
-BAGSH_CALCULATE_URL = "https://bagsh.space/api/huvaari/calculate"
 
 
 def refresh():
@@ -105,59 +103,6 @@ def planner_data():
         return {"error": str(e)}
 
 
-def bagsh_alternatives():
-    """Fetch Bagsh timetable options using only public course identifiers."""
-    data = planner_data()
-    if data.get("error"):
-        return data
-    courses = [course for course in data.get("courses", [])
-               if course.get("unitid") and course.get("groups")]
-    body = {"body": [{"courseId": course["courseid"], "unitId": course["unitid"]}
-                     for course in courses]}
-    request = urllib.request.Request(
-        BAGSH_CALCULATE_URL,
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json", "User-Agent": "SISi-Dashboard/1.0"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=10) as response:
-            result = json.loads(response.read(8_000_000))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        return {"error": f"Bagsh Space is unavailable: {exc}"}
-
-    raw_schedules = result.get("schedules") or []
-    if not raw_schedules:
-        raw_schedules = [sample.get("schedule") for sample in
-                         (result.get("conflictSamples") or []) if sample.get("schedule")]
-    alternatives = []
-    for schedule in raw_schedules[:100]:
-        selected = {}
-        has_hovd = False
-        for day in schedule or []:
-            for event in day or []:
-                location = " ".join(str(event.get(key) or "")
-                                    for key in ("buildingName", "roomName", "unitName"))
-                if "Ховд" in location:
-                    has_hovd = True
-                    break
-                courseid = event.get("courseId", event.get("courseid"))
-                hid = event.get("hid")
-                if courseid is not None and hid is not None:
-                    selected.setdefault(str(courseid), []).append(hid)
-            if has_hovd:
-                break
-        if has_hovd:
-            continue
-        normalized = {courseid: sorted(set(hids)) for courseid, hids in selected.items()}
-        if normalized and normalized not in alternatives:
-            alternatives.append(normalized)
-        if len(alternatives) >= 30:
-            break
-    return {"alternatives": alternatives, "source": "Bagsh Space",
-            "course_count": len(courses)}
-
-
 # ── HTTP handler ─────────────────────────────────────────
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -197,8 +142,6 @@ class Handler(BaseHTTPRequestHandler):
             self._json(st)
         elif self.path == "/api/planner":
             self._json(planner_data())
-        elif self.path == "/api/bagsh":
-            self._json(bagsh_alternatives())
         elif self.path == "/api/log":
             try:
                 txt = (ROOT / "bot.log").read_text(encoding="utf-8", errors="ignore")[-4000:]
@@ -248,9 +191,12 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length) or b"{}") if length else {}
             dry = body.get("dry", 1)
             schedule = body.get("schedule") or {}
-            cmd = [sys.executable, str(ROOT / "sisi_bot.py"), "--monitor", "--every", "15"]
+            courses = body.get("courses", "")
+            cmd = [sys.executable, str(ROOT / "sisi_bot.py"), "--monitor", "--every", "3"]
             if dry:
                 cmd.append("--dry-run")
+            if courses:
+                cmd += ["--courses", courses]
             if schedule:
                 cmd += ["--schedule-json", json.dumps(schedule, separators=(",", ":"))]
             if _state["bot_running"]:
@@ -534,14 +480,40 @@ load(); setInterval(load,15000);
 PAGE = (ROOT / "dashboard.html").read_text(encoding="utf-8")
 
 
+def create_server(requested_port, attempts=100):
+    """Bind the requested port, falling forward when another process owns it."""
+    if not 0 <= requested_port <= 65535:
+        raise ValueError("port must be between 0 and 65535")
+
+    candidates = [0] if requested_port == 0 else range(
+        requested_port, min(requested_port + attempts, 65536))
+    last_error = None
+    for port in candidates:
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+            return server, server.server_address[1]
+        except OSError as exc:
+            if exc.errno != errno.EADDRINUSE:
+                raise
+            last_error = exc
+    raise OSError(
+        errno.EADDRINUSE,
+        f"no free dashboard port found from {requested_port}"
+    ) from last_error
+
+
 def main():
     ap = argparse.ArgumentParser(description="SISi Dashboard")
     ap.add_argument("--port", type=int, default=PORT)
     args = ap.parse_args()
-    refresh()
-    srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    print(f"🎓 SISi Dashboard → http://127.0.0.1:{args.port}")
+    srv, actual_port = create_server(args.port)
+    if actual_port != args.port and args.port != 0:
+        print(f"⚠ port {args.port} is busy; using {actual_port} instead")
+    print(f"🎓 SISi Dashboard → http://127.0.0.1:{actual_port}")
     print("   views: Status | Schedule")
+    # Bind first so a slow/expired API refresh cannot make startup appear
+    # broken.  The UI already handles the initial loading state.
+    threading.Thread(target=refresh, daemon=True).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

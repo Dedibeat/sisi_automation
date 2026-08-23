@@ -9,7 +9,7 @@ Three tools + one token manager:
 |------|-------------|
 | `sisiprep.py` | Planning & competition analyzer → ranked report (HTML/JSON) |
 | `sisi_bot.py` | **Auto-selector** — monitors the selection window and picks your courses the moment it opens |
-| `dashboard.py` | Live web dashboard (localhost:8666) with one-click bot controls |
+| `dashboard.py` | Live web dashboard (starts at localhost:8666, falls forward if busy) with one-click bot controls |
 | `refresh_auth.py` | Silent SSO token refresh (tokens expire every 8h) |
 
 ---
@@ -29,7 +29,7 @@ python3 sisi_bot.py --monitor      # polls every 20s; when the selection window
                                    # opens → auto-selects your courses + confirms
 
 # 4. When the token expires (~8h), refresh it:
-python3 refresh_auth.py            # opens browser, paste the redirected URL
+python3 refresh_auth.py            # protected browser refresh; no URL copying
 ```
 
 ## 🎯 What the bot does when the window opens
@@ -84,7 +84,7 @@ python3 sisi_bot.py --monitor --every 10   # faster polling
 python3 sisi_bot.py --monitor --courses 26013,26017,26042   # specific courses
 
 # dashboard
-python3 dashboard.py                   # http://127.0.0.1:8666
+python3 dashboard.py                   # starts at http://127.0.0.1:8666 (or next free port)
 python3 dashboard.py --port 9000
 
 # auth

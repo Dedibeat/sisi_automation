@@ -7,20 +7,26 @@ using the browser's live SSO session (no password needed if you're
 already logged into auth.num.edu.mn).
 
 Flow:
-  1. Opens the OAuth authorize URL in your default browser
-  2. Your browser silently redirects to signin.html#access_token=...
+  1. Opens the saved Selenium browser profile
+  2. The browser silently redirects to signin.html#access_token=...
      (no login if your NUM session is alive)
-  3. Copy the FULL URL from the address bar and paste it here
+  3. Captures the token before signin.html closes its callback window
   4. New token is verified and saved to auth_data.json
 
 Usage:
     python3 refresh_auth.py
     python3 refresh_auth.py --url '<paste-url>'   # or pass directly
 
+The first automatic run may require signing in inside the opened browser. The
+profile is shared with auto_refresh.py and saved at ~/.sisi_browser.
+
+For an already-captured callback URL, --url remains available.
+
 Works with: sisi_bot.py, sisiprep.py, dashboard.py
 """
 
 import argparse
+import datetime
 import json
 import re
 import sys
@@ -45,11 +51,11 @@ AUTHORIZE_URL = (
 
 def parse_token(url):
     """Extract access_token + expires_in from signin.html#fragment."""
-    m = re.search(r"access_token=([A-Za-z0-9_\-]+)", url)
+    m = re.search(r"(?:^|[?#&])access_token=([^&#\s]+)", url)
     if not m:
         return None
     token = m.group(1)
-    em = re.search(r"expires_in=(\d+)", url)
+    em = re.search(r"(?:^|[?#&])expires_in=(\d+)", url)
     expires_in = int(em.group(1)) if em else 28800
     return token, expires_in
 
@@ -75,12 +81,18 @@ def save_token(token, expires_in):
     else:
         data = {}
     data["access_token"] = token
-    import datetime
     exp = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))) + \
         datetime.timedelta(seconds=expires_in)
+    data["expires_epoch"] = int(exp.timestamp())
     data["expires_in"] = exp.strftime("%a %b %d %Y %H:%M:%S GMT+0800")
-    AUTH_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2))
+    AUTH_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     return data
+
+
+def refresh_with_browser():
+    """Use the Selenium flow that protects signin.html from closing early."""
+    from auto_refresh import refresh
+    return refresh(interactive=True)
 
 
 def main():
@@ -90,17 +102,35 @@ def main():
 
     url = args.url
     if not url:
-        print("🌐 Opening browser for silent SSO re-auth...")
-        print(f"   URL: {AUTHORIZE_URL[:80]}...")
-        webbrowser.open(AUTHORIZE_URL)
-        print()
-        print("👉 After the page redirects, COPY THE FULL URL from the address bar")
-        print("   (it starts with https://stud-sisi.num.edu.mn/signin.html#access_token=...)\n")
+        # signin.html closes itself after calling window.opener.oauth.signin.
+        # Opening it with webbrowser.open() therefore races the old
+        # copy-the-URL flow.  Selenium captures the fragment before that
+        # callback script can close the window.
+        print("🌐 Opening a protected browser session for silent SSO re-auth...")
         try:
-            url = input("Paste URL here: ").strip()
-        except EOFError:
-            print("no input — aborting")
-            sys.exit(1)
+            token, expires_in = refresh_with_browser()
+        except (ImportError, RuntimeError) as exc:
+            print(f"⚠ automatic browser capture unavailable: {exc}")
+            print("   Falling back to manual URL capture in your default browser.")
+            print(f"   URL: {AUTHORIZE_URL[:80]}...")
+            webbrowser.open(AUTHORIZE_URL)
+            print()
+            print("👉 If the callback tab stays open, copy its full URL and paste it here")
+            print("   (it starts with https://stud-sisi.num.edu.mn/signin.html#access_token=...)\n")
+            try:
+                url = input("Paste URL here: ").strip()
+            except EOFError:
+                print("no input — aborting")
+                sys.exit(1)
+        else:
+            ok, who = verify(token)
+            if not ok:
+                print(f"❌ token verification failed: {who}")
+                sys.exit(1)
+            save_token(token, expires_in)
+            print(f"✅ Token refreshed for {who} (expires in ~{expires_in//3600}h)")
+            print("   → auth_data.json updated. Restart sisi_bot --monitor if it was running.")
+            return
 
     if not url:
         print("❌ empty input")

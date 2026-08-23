@@ -42,7 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from sisi import Client, AuthExpired
-from sisiprep import Collector, best_group, DAYS
+from sisiprep import Collector, best_group, competition_rank, DAYS
 
 ROOT = Path(__file__).parent
 LOG = ROOT / "bot.log"
@@ -55,7 +55,10 @@ _last_autorefresh = 0.0
 
 
 def _fresh_client():
-    """Create a client, reloading auth_data.json if it changed (token refresh)."""
+    """Create a client, reloading auth_data.json if it changed (token refresh).
+    mint_fallback=True: reads self-heal via the access() oracle, so a dead
+    OAuth token can never kill the monitor (only writes need the real token).
+    """
     global _auth_mtime
     try:
         mt = AUTH_DATA_FILE.stat().st_mtime
@@ -64,7 +67,14 @@ def _fresh_client():
     if _auth_mtime is not None and mt != _auth_mtime:
         log(f"♻ auth_data.json changed — reloading token")
     _auth_mtime = mt
-    return Client()
+    try:
+        return Client(mint_fallback=True)
+    except Exception as e:
+        log(f"⚠ client init failed ({e}) — retrying with empty session")
+        try:
+            return Client(token="", mint_fallback=True)
+        except Exception:
+            raise
 
 
 def log(msg):
@@ -86,18 +96,30 @@ def notify(msg):
 
 # ── Window detection ─────────────────────────────────────
 def window_open(client):
-    """True when the selection window is open (multiple signals)."""
+    """True when the selection window is open (multiple signals).
+    Hard gate: isstart=true OR server-time inside [start, end].
+    The courseChecks-ready signal is NOT treated as open — firing before
+    the window makes the server suspend crequests and the burst would
+    look 'ok' while doing nothing.
+    """
     try:
         m = client.selection_management(CURID) or {}
-        if isinstance(m, dict):
-            if m.get("errorCode") == -1 or m.get("errorDesc") == "empty":
-                return False, m
-            if m.get("isstart") in (True, "true", 1, "1"):
-                return True, m
-            # some windows respond with a date range
-            if m.get("startdate") or m.get("startDate") or m.get("start"):
-                return True, m
+        if not isinstance(m, dict):
             return False, m
+        if m.get("errorCode") == -1 or m.get("errorDesc") == "empty":
+            return False, m
+        if m.get("isstart") in (True, "true", 1, "1"):
+            return True, m
+        # time-window gate: only if the server clock is inside [start, end]
+        try:
+            now = m.get("now") or ""
+            start = m.get("start") or m.get("startdate") or ""
+            end = m.get("end") or m.get("enddate") or ""
+            if now and start and now >= start:
+                if not end or now <= end:
+                    return True, m
+        except Exception:
+            pass
         return False, m
     except AuthExpired:
         raise
@@ -107,7 +129,9 @@ def window_open(client):
 
 
 def checks_ready(client):
-    """courseChecks per course must no longer be errorCode:-1 (real signal)."""
+    """courseChecks per course must no longer be errorCode:-1 (real signal).
+    Used only for INFO now — never as an open trigger.
+    """
     try:
         plan = client.course_plan(CURID) or []
         nonempty = [c for c in plan if isinstance(c.get("courseChecks"), dict)
@@ -124,7 +148,7 @@ def select_courses(client, course_ids, dry_run, pay_ok, schedule_choices=None):
     """Execute the selection plan. Returns summary dict."""
     col = Collector(client)
     sih = client.sih
-    results = {"crequest": [], "confirm": None, "errors": []}
+    results = {"crequest": [], "confirm": None, "errors": [], "failed_ids": []}
 
     # refresh plan to get studOrgtype + charge + courseChecks
     plan = {c["courseid"]: c for c in (col.plan() or [])}
@@ -135,20 +159,47 @@ def select_courses(client, course_ids, dry_run, pay_ok, schedule_choices=None):
         log("❌ No target courses found in plan!")
         return results
 
-    log(f"🎯 Targets: {', '.join(t['subjectid'] for t in targets)}")
+    # ── BURST PREP: order by competition (most oversubscribed FIRST) ──
+    def _comp(c):
+        try:
+            return competition_rank(col.statistics(c["courseid"]) or {})
+        except Exception:
+            return 0.0
+    targets.sort(key=_comp, reverse=True)
+    log(f"🎯 Targets (competition order): {', '.join(f'{t['subjectid']}({_comp(t):.0f})' for t in targets)}")
 
-    # ── STEP 1: crequest per course (pick best group) ──
+    # pre-fetch all schedules up front so the firing loop is a pure burst
+    sched_cache = {}
+    for c in targets:
+        try:
+            sched_cache[c["courseid"]] = col.schedules(c["courseid"])
+        except Exception as e:
+            log(f"   ⚠ schedule fetch failed for {c['subjectid']}: {e}")
+            sched_cache[c["courseid"]] = None
+
+    # ── STEP 1: crequest per course (pick best group) — BURST ──
     chosen_hids = []
     for c in targets:
         cid = c["courseid"]
         log(f"→ {c['subjectid']} ({cid}): checking schedule...")
-        sched = col.schedules(cid)
+        sched = sched_cache.get(cid)
+        if sched is None:
+            results["errors"].append(f"{c['subjectid']}: schedule unavailable")
+            results["failed_ids"].append(cid)
+            continue
         preferred = (schedule_choices or {}).get(str(cid)) or (schedule_choices or {}).get(cid)
-        bg = best_group(c, sched, chosen_hids, c.get("studOrgtype"), preferred)
+        try:
+            bg = best_group(c, sched, chosen_hids, c.get("studOrgtype"), preferred)
+        except Exception as e:
+            log(f"   ⚠ group pick failed for {c['subjectid']}: {e}")
+            results["errors"].append(f"{c['subjectid']}: {e}")
+            results["failed_ids"].append(cid)
+            continue
         if not bg:
-            reason = "chosen schedule is no longer available" if preferred else "no Ulaanbaatar group"
+            reason = "chosen schedule is no longer available" if preferred else "no schedule group"
             log(f"   ⚠ {reason} — skipping")
             results["errors"].append(f"{c['subjectid']}: {reason}")
+            results["failed_ids"].append(cid)
             continue
         group = bg["group"]
         scheds = bg["scheds"]
@@ -172,19 +223,31 @@ def select_courses(client, course_ids, dry_run, pay_ok, schedule_choices=None):
             results["crequest"].append({"courseid": cid, "hids": hids, "dry": True})
             chosen_hids.extend(scheds)
             continue
-        try:
-            r = client.crequest(payload)
-            log(f"   ✓ /crequest → {json.dumps(r, ensure_ascii=False)[:200]}")
-            ok = isinstance(r, dict) and r.get("success") in (True, "true", 1) or \
-                 (isinstance(r, dict) and r.get("errorCode") in (None, 0, 200))
-            results["crequest"].append({"courseid": cid, "hids": hids, "resp": r, "ok": ok})
-            if not ok and isinstance(r, dict) and r.get("errorDesc"):
-                results["errors"].append(f"{c['subjectid']}: {r['errorDesc']}")
+        # burst: fire with retry-once on transient errors
+        resp = None
+        for attempt in (1, 2):
+            try:
+                resp = client.crequest(payload)
+                break
+            except AuthExpired:
+                raise
+            except Exception as e:
+                log(f"   ✗ /crequest attempt {attempt} error: {e}")
+                if attempt == 2:
+                    results["errors"].append(f"{c['subjectid']}: {e}")
+                    results["failed_ids"].append(cid)
+                    break
+                time.sleep(0.3)
+        if resp is not None:
+            log(f"   ✓ /crequest → {json.dumps(resp, ensure_ascii=False)[:200]}")
+            ok = isinstance(resp, dict) and resp.get("success") in (True, "true", 1) or \
+                 (isinstance(resp, dict) and resp.get("errorCode") in (None, 0, 200))
+            results["crequest"].append({"courseid": cid, "hids": hids, "resp": resp, "ok": ok})
+            if not ok and isinstance(resp, dict) and resp.get("errorDesc"):
+                results["errors"].append(f"{c['subjectid']}: {resp['errorDesc']}")
+                results["failed_ids"].append(cid)
             chosen_hids.extend(scheds)
-        except Exception as e:
-            log(f"   ✗ /crequest error: {e}")
-            results["errors"].append(f"{c['subjectid']}: {e}")
-        time.sleep(0.5)  # gentle pacing, don't hammer
+        time.sleep(0.15)  # burst pacing — tight, still polite
 
     if dry_run:
         log("🏁 dry-run complete — no writes performed")
@@ -270,13 +333,15 @@ def monitor(client, course_ids, every, dry_run, pay_ok, schedule_choices=None):
     token_dead = False
     dead_since = 0.0
     warned_15m = False
+    consecutive_errors = 0
+    pending = list(course_ids) if course_ids else None  # None = all plan courses
     while True:
         try:
             client = _fresh_client()  # reload token if auth_data.json changed
             ttl = token_ttl()
             if ttl is not None:
                 if ttl <= 0:
-                    log("❌ token in auth_data.json is past expiry — expect 401")
+                    log("❌ token past expiry — reads self-heal, writes will 401 (run refresh_auth.py)")
                 elif ttl < 900 and not warned_15m:
                     log(f"⚠ token expires in {int(ttl // 60)} min — run refresh_auth.py")
                     warned_15m = True
@@ -309,22 +374,30 @@ def monitor(client, course_ids, every, dry_run, pay_ok, schedule_choices=None):
             if nonempty:
                 extra = f" | courseChecks ready: {[c['subjectid'] for c in nonempty[:3]]}"
             log(f"⏱ {t} window={status}{extra}")
+            consecutive_errors = 0
             if open1 or open2:
                 if not fired:
                     notify(f"🎉 SELECTION WINDOW IS OPEN — selecting now!")
                     fired = True
-                log("🚀 executing selection plan")
-                res = select_courses(client, course_ids, dry_run, pay_ok, schedule_choices)
+                targets = pending
+                log(f"🚀 executing selection plan (targets={targets or 'auto'})")
+                res = select_courses(client, targets, dry_run, pay_ok, schedule_choices)
                 if dry_run:
                     log("🏁 dry-run — set --select (or remove --dry-run) to actually select")
                     return
                 if res.get("confirmed"):
-                    notify(f"✅ Confirmed: {len(res['confirmed'])} courses!")
+                    log(f"✅ Confirmed {len(res['confirmed'])} courses — done")
+                    notify(f"✅ Selection confirmed: {len(res['confirmed'])} courses!")
                     return
-                # if confirm failed but crequest worked, keep watching and retry
-                if not res.get("errors"):
+                # retry ONLY the courses that failed this burst
+                failed = res.get("failed_ids") or []
+                if failed:
+                    log(f"⚠ {len(failed)} course(s) failed this burst: {failed} — will retry")
+                    pending = failed
+                    time.sleep(2)  # small gap before the retry burst
+                else:
+                    log("✅ burst complete — no failures")
                     return
-                log("⚠ errors encountered — retrying in next cycle")
         except KeyboardInterrupt:
             log("👋 stopped")
             return
@@ -341,7 +414,11 @@ def monitor(client, course_ids, every, dry_run, pay_ok, schedule_choices=None):
                 dead_since = now
             # keep polling — _fresh_client() reloads the new token once you refresh
         except Exception as e:
-            log(f"⚠ monitor error: {e}")
+            consecutive_errors += 1
+            log(f"⚠ monitor error ({type(e).__name__}): {e}")
+            if consecutive_errors >= 3:
+                log("   …3 consecutive errors — pausing 30s")
+                time.sleep(30)
         time.sleep(every)
 
 

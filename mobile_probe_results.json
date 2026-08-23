@@ -1,0 +1,122 @@
+[
+  {
+    "tag": "me",
+    "url": "https://auth.num.edu.mn/resource/Me",
+    "status": 200,
+    "note": "[{\"Type\":\"username\",\"Value\":\"23b1num1470\"},{\"Type\":\"fnamem\",\"Value\":\"Дугаржанцан\"},{\"Type\":\"fname\",\"Value\":\"Dugarjantsan\"},{\"Type\":\"lnamem\",\"Value\":\"Б"
+  },
+  {
+    "tag": "mver",
+    "url": "https://stud-api.num.edu.mn/mobileVersion_v2",
+    "status": 200,
+    "note": "{\"version\":\"1.1.2\",\"forceupdate\":\"true\"}"
+  },
+  {
+    "tag": "mver-noauth",
+    "url": "https://stud-api.num.edu.mn/mobileVersion_v2",
+    "status": 200,
+    "note": "{\"version\":\"1.1.2\",\"forceupdate\":\"true\"}"
+  },
+  {
+    "tag": "mig-tokenAuth",
+    "url": "https://mig_sisi.num.edu.mn/cache/tokenAuth",
+    "status": 404,
+    "note": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\"\"http://www.w3.org/TR/html4/strict.dtd\">\r <HTML><HEAD><TITLE>Not Found</TITLE>\r <META HTTP-EQUIV=\"Con"
+  },
+  {
+    "tag": "mig-tokenAuth-noauth",
+    "url": "https://mig_sisi.num.edu.mn/cache/tokenAuth",
+    "status": 404,
+    "note": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\"\"http://www.w3.org/TR/html4/strict.dtd\">\r <HTML><HEAD><TITLE>Not Found</TITLE>\r <META HTTP-EQUIV=\"Con"
+  },
+  {
+    "tag": "mig-tokenAuth-post",
+    "url": "https://mig_sisi.num.edu.mn/cache/tokenAuth",
+    "status": 404,
+    "note": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\"\"http://www.w3.org/TR/html4/strict.dtd\">\r <HTML><HEAD><TITLE>Not Found</TITLE>\r <META HTTP-EQUIV=\"Con"
+  },
+  {
+    "tag": "mig-cacheget",
+    "url": "https://mig_sisi.num.edu.mn/cache/cacheget",
+    "status": 404,
+    "note": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\"\"http://www.w3.org/TR/html4/strict.dtd\">\r <HTML><HEAD><TITLE>Not Found</TITLE>\r <META HTTP-EQUIV=\"Con"
+  },
+  {
+    "tag": "mig-calculate",
+    "url": "https://mig_sisi.num.edu.mn/cache/calculate",
+    "status": 404,
+    "note": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01//EN\"\"http://www.w3.org/TR/html4/strict.dtd\">\r <HTML><HEAD><TITLE>Not Found</TITLE>\r <META HTTP-EQUIV=\"Con"
+  },
+  {
+    "tag": "sup2-cache",
+    "url": "https://support2.num.edu.mn/prod/api/cache",
+    "status": 404,
+    "note": ""
+  },
+  {
+    "tag": "teach-partition",
+    "url": "https://teach-sisi.num.edu.mn/api/studAssessmentPartition",
+    "status": 404,
+    "note": "<!DOCTYPE html>\r <html>\r     <head>\r         <title>The resource cannot be found.</title>\r         <meta name=\"viewport\" content=\"width=device-width\" "
+  },
+  {
+    "tag": "teach-partition-noauth",
+    "url": "https://teach-sisi.num.edu.mn/api/studAssessmentPartition",
+    "status": 404,
+    "note": "<!DOCTYPE html>\r <html>\r     <head>\r         <title>The resource cannot be found.</title>\r         <meta name=\"viewport\" content=\"width=device-width\" "
+  },
+  {
+    "tag": "qpay-check",
+    "url": "https://auth.num.edu.mn/resource/merchant/QPayCheck",
+    "status": 404,
+    "note": "{\"Message\":\"No HTTP resource was found that matches the request URI 'https://auth.num.edu.mn/resource/merchant/QPayCheck?invoice_id=0'.\"}"
+  },
+  {
+    "tag": "qpay-charge",
+    "url": "https://auth.num.edu.mn/merchant/invoice/QPay_chargeAccount",
+    "status": 404,
+    "note": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\r <html xmlns=\"http://www.w3.org/1999/xht"
+  },
+  {
+    "tag": "pic-by-id",
+    "url": "https://sisi.num.edu.mn/sisi_v4/Modules/getpic.ashx",
+    "status": 200,
+    "note": "GIF89ax\u0000�\u0000� \u0000@@@���ꄄ���������\u0010\u0010\u0010�qq����������000쎎���ppp���```���   ���헗������PPP�{{�����hh\u0000\u0000\u0000���\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+  },
+  {
+    "tag": "accessbyme",
+    "url": "https://phost.num.edu.mn/students/AccessByMe",
+    "status": 200,
+    "note": "����\u0000\u0014JFIF\u0000\u0001\u0001\u0001\u0001,\u0001,\u0000\u0000AMPF��\b�Exif\u0000\u0000MM\u0000*\u0000\u0000\u0000\b\u0000\u000b\u0001\u0006\u0000\u0003\u0000\u0000\u0000\u0001�L\u0000\u0000\u0001\u000f\u0000\u0002\u0000\u0000\u0000\u0006\u0000\u0000\u0000�\u0001\u0010\u0000\u0002\u0000\u0000\u0000\u0012\u0000\u0000\u0000�\u0001\u0012\u0000\u0003\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0001\u001a\u0000\u0005\u0000\u0000\u0000\u0001\u0000\u0000\u0000�\u0001\u001b\u0000\u0005\u0000\u0000\u0000\u0001\u0000\u0000\u0000�\u0001(\u0000\u0003\u0000\u0000\u0000\u0001\u0000\u0002\u0000\u0000\u00011\u0000\u0002\u0000\u0000\u0000\u0005\u0000\u0000\u0000�\u00012\u0000\u0002\u0000\u0000\u0000\u0014\u0000\u0000"
+  },
+  {
+    "tag": "main-RequestStatus",
+    "url": "https://cs-req-back-num.azurewebsites.net/api/main/RequestStatus",
+    "status": 404,
+    "note": "{\"Message\":\"No HTTP resource was found that matches the request URI 'https://cs-req-back-num.azurewebsites.net/api/main/RequestStatus?sih=93844782-788"
+  },
+  {
+    "tag": "main-getManagementStatus",
+    "url": "https://cs-req-back-num.azurewebsites.net/api/main/getManagementStatus",
+    "status": 404,
+    "note": "{\"Message\":\"No HTTP resource was found that matches the request URI 'https://cs-req-back-num.azurewebsites.net/api/main/getManagementStatus?sih=938447"
+  },
+  {
+    "tag": "main-graduate_info",
+    "url": "https://cs-req-back-num.azurewebsites.net/api/main/graduate_info",
+    "status": 404,
+    "note": "{\"Message\":\"No HTTP resource was found that matches the request URI 'https://cs-req-back-num.azurewebsites.net/api/main/graduate_info?sih=93844782-788"
+  },
+  {
+    "tag": "suc",
+    "url": "https://cs-req-back-num.azurewebsites.net/api/studsuccess/get/suc1",
+    "status": 404,
+    "note": "The resource you are looking for has been removed, had its name changed, or is temporarily unavailable."
+  },
+  {
+    "tag": "suc",
+    "url": "https://cs-req-back-num.azurewebsites.net/api/studsuccess/del/suc1",
+    "status": 404,
+    "note": "The resource you are looking for has been removed, had its name changed, or is temporarily unavailable."
+  }
+]

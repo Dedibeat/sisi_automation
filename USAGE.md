@@ -76,7 +76,7 @@ python3 sisi_bot.py --select --pay-ok           # ⚠ also confirms paid courses
 ## 🖥 3. dashboard.py — guided course helper
 
 ```bash
-python3 dashboard.py                    # http://127.0.0.1:8666
+python3 dashboard.py                    # starts at :8666, or the next free port
 python3 dashboard.py --port 9000
 ```
 
@@ -90,11 +90,23 @@ clear pressure labels, and keeps technical logs under an optional details panel.
 The schedule page follows SISi's real order: choose the lecture group, then one
 seminar or lab option for that group. Selected times are passed to practice,
 selection, and monitoring actions. Courses with several required meetings keep
-all of those meetings together. Hovd schedules are excluded because this setup
-is for an Ulaanbaatar student. **Choose automatically** uses Bagsh Space's
-public timetable calculator when available and falls back to the built-in
-conflict checker. Only public course and unit IDs are sent; SISi credentials
-and student identity, authentication, and saved group choices stay local.
+all of those meetings together. Regional schedules remain visible. **Build
+schedule variants** ranks alternatives entirely in your browser by course
+coverage, available places, campus match, and remaining seats. Every displayed
+variant is conflict-free. If all courses cannot fit together, the generator
+shows the largest conflict-free subsets and marks which courses were left out.
+No course choices are sent to an external timetable service.
+
+On the schedule page, use **Course progress** to jump directly to any course.
+Each lecture, seminar, or lab option has its own **Exclude from variants** control;
+excluded choices are skipped by the local variant generator until you clear the
+exclusions. Building variants does not change the current timetable—you choose
+which variant to apply. The compact variant switcher provides numbered tabs,
+Previous/Next controls, and keyboard arrow navigation. Applying or clearing a
+schedule keeps the generated variants open so you can switch again immediately.
+The active variant is shown beside an exact-period timetable preview; switching
+tabs updates only that preview. The separate **Applied timetable** changes only
+after you press **Use variant** or choose groups manually.
 
 ---
 
@@ -113,8 +125,7 @@ The bot also self-heals: with <1h left it calls auto_refresh.py on its own.
 **Manual fallback (if you prefer):**
 ```bash
 python3 refresh_auth.py
-# → browser opens authorize URL, silently redirects
-# → paste the full URL from the address bar
+# → protected Chrome opens, silently redirects, and captures the token
 # → done. The bot auto-reloads it (no restart needed if --monitor is running)
 ```
 

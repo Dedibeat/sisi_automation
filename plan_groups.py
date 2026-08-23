@@ -17,6 +17,7 @@ Usage:
     python3 plan_groups.py                 # console table + HTML timetable
     python3 plan_groups.py --no-html       # console only
     python3 plan_groups.py --courses 26013,26017   # specific courses
+    python3 plan_groups.py --exclude-regional      # hide non-campus groups
 """
 
 import argparse
@@ -35,8 +36,13 @@ DAYS = ["Даваа", "Мягмар", "Лхагва", "Пүрэв", "Бааса�
 DAY_MAP = {d: i for i, d in enumerate(DAYS)}
 
 
-def collect(client, course_ids):
-    """Join dispatcher schedules + TopSchedules per course."""
+def collect(client, course_ids, exclude_regional=False):
+    """Join dispatcher schedules + TopSchedules per course.
+
+    Regional schedules are included by default.  The student's campus is a
+    ranking preference, not a hard filter; this keeps valid options such as
+    Hovd visible and selectable when needed.
+    """
     col = Collector(client)
     plan = {c["courseid"]: c for c in (col.plan() or [])}
     out = []
@@ -56,10 +62,8 @@ def collect(client, course_ids):
                 slots = []
                 seen_slots = set()
                 for s in g.get("scheds") or []:
-                    # This tool is for the student's Ulaanbaatar schedule.
-                    # Never offer regional/Hovd classes as selectable options.
-                    room_text = " ".join(str(s.get(k) or "") for k in ("bn", "r", "roomName"))
-                    if s.get("huvaariOrgtype") != c.get("studOrgtype") or "Ховд" in room_text:
+                    if (exclude_regional and
+                            s.get("huvaariOrgtype") != c.get("studOrgtype")):
                         continue
                     key = (s.get("c"), s.get("w"), s.get("t"))
                     if key in seen_slots:
@@ -349,6 +353,8 @@ def main():
     ap.add_argument("--courses", default="", help="comma-separated course ids")
     ap.add_argument("--fix", action="append", default=[],
                     help="lock a group: --fix 26013=35554 (repeatable)")
+    ap.add_argument("--exclude-regional", action="store_true",
+                    help="hide groups outside the student's campus")
     args = ap.parse_args()
 
     try:
@@ -364,7 +370,7 @@ def main():
         ids = [c["courseid"] for c in (col.plan() or [])]
 
     print("🔍 collecting group data (dispatcher + teacher-mode)...")
-    data = collect(client, ids)
+    data = collect(client, ids, exclude_regional=args.exclude_regional)
     # most-contested courses pick slots first (greedy priority)
     data.sort(key=lambda x: -x["comp"])
     fixes = {}

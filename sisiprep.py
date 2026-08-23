@@ -218,11 +218,13 @@ def competition_rank(stats):
     return ratio * 40                # under capacity → easy
 
 
-def best_group(course, schedule_data, already_chosen_hids, prefer_orgtype, preferred_hids=None):
+def best_group(course, schedule_data, already_chosen_hids, prefer_orgtype,
+               preferred_hids=None, exclude_regional=False):
     """
     Pick one option for every component in a local schedule group: lecture,
-    then seminar/lab. Parallel groups retain all required meetings. Hovd
-    schedules are excluded for an Ulaanbaatar student.
+    then seminar/lab. Parallel groups retain all required meetings. The
+    preferred campus is ranked first, while regional groups remain available
+    unless exclude_regional=True.
     """
     # schedule_data may be: [ {...groups...} ] or {"errorCode":-1,...}
     if isinstance(schedule_data, dict):
@@ -233,8 +235,8 @@ def best_group(course, schedule_data, already_chosen_hids, prefer_orgtype, prefe
     for g in (schedule_data[0].get("groups") or []) if schedule_data else []:
         scheds = []
         for s in g.get("scheds") or []:
-            room_text = " ".join(str(s.get(k) or "") for k in ("bn", "r", "roomName"))
-            if s.get("huvaariOrgtype") == prefer_orgtype and "Ховд" not in room_text:
+            if (not exclude_regional or
+                    s.get("huvaariOrgtype") == prefer_orgtype):
                 scheds.append(s)
         if not scheds:
             continue
@@ -260,8 +262,18 @@ def best_group(course, schedule_data, already_chosen_hids, prefer_orgtype, prefe
                 score += 20 + min(free, 10)
             if not conflict:
                 score += 10
+            orgtypes = {s.get("huvaariOrgtype") for s in chosen
+                        if s.get("huvaariOrgtype") is not None}
+            # A lecture and its seminar/lab must belong to the same campus;
+            # regional visibility must not create an accidental mixed-campus
+            # submission.
+            if len(orgtypes) > 1:
+                continue
+            orgtype = next(iter(orgtypes), None)
+            if orgtype == prefer_orgtype:
+                score += 100
             groups.append({"group": g, "scheds": chosen, "free": free,
-                           "orgtype": prefer_orgtype, "conflict": conflict,
+                           "orgtype": orgtype, "conflict": conflict,
                            "score": score})
     if preferred_hids:
         wanted = {int(hid) for hid in preferred_hids}

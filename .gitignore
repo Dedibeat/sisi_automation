@@ -14,3 +14,4 @@ screenshot_*.png
 sisiprep_data.json
 sisiprep_report.html
 bot.log
+snapshots/

