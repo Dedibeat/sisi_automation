@@ -58,6 +58,9 @@
       </aside>
     </div>
 
+    <div class="sectionhead"><div><h2>Selection state</h2><p>Live from SISi — what is selected and confirmed, right now.</p></div></div>
+    <div class="course-list" id="selList"><div class="skeleton"></div></div>
+
     <div class="sectionhead"><div><h2>Your planned courses</h2><p>Courses most likely to fill are shown first.</p></div><button class="refresh" id="refreshBtn">Refresh information</button></div>
     <div class="course-list" id="courseList"><div class="skeleton"></div><div class="skeleton"></div></div>
     <details class="advanced"><summary>Technical details and activity log</summary><div class="log" id="log">No activity yet.</div></details>
@@ -128,6 +131,7 @@ function setView(name){document.querySelectorAll('.view').forEach(v=>v.hidden=v.
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 function statusLabel(mode){return ({monitoring:'Automatic selection is on','practice-monitor':'Practice monitor is running',selecting:'Selecting courses now',practice:'Practice check is running'})[mode]||'Automatic helper is running'}
 function renderHome(){if(!state)return;const isOpen=!!(state.selection&&(state.selection.open||state.selection.isstart));const running=state.bot_running;const pill=$('windowPill');pill.className=`statuspill ${isOpen?'open':'closed'}`;pill.textContent=isOpen?'Registration is open':'Registration is closed';$('updated').textContent=`Checked ${state.refresh_age??0}s ago`;
+  renderSelection();
   $('nextTitle').textContent=running?statusLabel(state.bot_mode):(isOpen?'Registration is open.':'Registration is closed.');
   $('nextHelp').textContent=running?'Activity appears below.':(isOpen?'Select now or run a practice check first. Paid courses are not confirmed automatically.':'Choose a schedule or turn on automatic selection.');
   const a=$('mainActions');a.innerHTML='';
@@ -138,6 +142,17 @@ function renderHome(){if(!state)return;const isOpen=!!(state.selection&&(state.s
 }
 function button(label,kind,fn){const b=document.createElement('button');b.className=`btn ${kind}`;b.textContent=label;b.onclick=fn;b.disabled=busy;return b}
 function riskFor(c){const ratio=Number(c.ratio)||0;if(c.comp>=90||ratio>=1)return['high','Fills very quickly','Choose this first'];if(c.comp>=60||ratio>=.7)return['medium','May fill quickly','Have a backup group'];return['low','Lower pressure','Usually safer to choose later']}
+function renderSelection(){
+  const el=$('selList'); if(!el) return;
+  const sel=state.selected||[], conf=state.confirmed||[];
+  const confIds=new Set((conf||[]).map(x=>String(x.courseid)));
+  if(!sel.length){el.innerHTML='<div class="card empty">Nothing selected yet — the schedule list is empty.</div>';return}
+  // group per course
+  const byCourse={};
+  sel.forEach(s=>{const k=String(s.courseID);(byCourse[k]=byCourse[k]||[]).push(s)});
+  el.innerHTML=Object.entries(byCourse).map(([cid,parts])=>{const name=parts[0].subjectm||cid;const confirmed=confIds.has(cid);
+    return `<article class="card course" style="grid-template-columns:minmax(230px,1.4fr) 1fr auto"><div><div class="code">${esc(name)}${confirmed?' <span style="color:#27855a">✓ CONFIRMED</span>':' <span style="color:#c47a13">selected — not confirmed</span>'}</div><div class="meta">${parts.length} component(s) selected</div></div><div>${parts.map(p=>`<div style="font-size:13px;margin:3px 0">${esc(p.helber||'')} · ${esc(p.time||'')} · ${esc(p.instructorName||'')}</div>`).join('')}</div><div style="text-align:right;font-size:12px;color:var(--muted)">grp ${esc(parts[0].groupid)}</div></article>`}).join('');
+}
 function renderCourses(){const el=$('courseList'),courses=state.courses||[];if(!courses.length){el.innerHTML='<div class="card empty">No planned courses were found.</div>';return}el.innerHTML=courses.map(c=>{const [level,label,help]=riskFor(c),pct=Math.min(100,Math.max(0,(Number(c.ratio)||0)*100)),color=level==='high'?'#b84848':level==='medium'?'#c47a13':'#27855a';const planned=c.planned??'—',capacity=c.capacity??'—',creditWord=Number(c.credit)===1?'credit':'credits';return `<article class="card course"><div><div class="code">${esc(c.subjectid)}</div><div class="course-name">${esc(c.subjectm)}</div><div class="meta">${esc(c.credit)} ${creditWord} · ${money(c.charge)}</div></div><div class="demand"><strong>${planned} students interested</strong> for ${capacity} places<div class="meter" aria-label="Demand ${pct.toFixed(0)} percent"><span style="width:${pct}%;background:${color}"></span></div><span class="meta">${c.waitcnt?`${esc(c.waitcnt)} currently waiting`:'No waitlist reported'}</span></div><div class="risk ${level}"><strong>${label}</strong><small>${help}</small></div></article>`}).join('')}
 async function load(showMessage=false){try{const r=await fetch('/api/status'),d=await r.json();if(d.error)throw Error(d.error);state=d;$('connectionDot').className='dot online';$('connectionText').textContent=state.student?`Signed in as ${state.student}`:'Connected';renderHome();const lr=await fetch('/api/log'),ld=await lr.json();$('log').textContent=ld.log||'No activity yet.';if(showMessage)toast('Information updated.')}catch(e){$('connectionDot').className='dot';$('connectionText').textContent='Needs attention';$('courseList').innerHTML=`<div class="error"><strong>We couldn’t connect to SISi.</strong><br>Your sign-in may have expired. In a terminal, run:<br><code>python3 refresh_auth.py</code><br><small>${esc(e.message)}</small></div>`}}
 $('refreshBtn').onclick=async()=>{await fetch('/api/refresh');setTimeout(()=>load(true),800)};

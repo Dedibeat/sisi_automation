@@ -52,7 +52,7 @@ def refresh():
     try:
         c = Client()
         col = Collector(c)
-        sel = col.selection_status()
+        selstate = col.selection_status()
         plan = col.plan() or []
         courses = []
         for p in plan:
@@ -71,10 +71,22 @@ def refresh():
                 "waitcnt": p.get("waitcnt"),
             })
         courses.sort(key=lambda x: -x["comp"])
+        # live selection/confirmation state (the dashboard previously hid these)
+        try:
+            sel = c.dispatch("redis-get-student-selected-course", curid=5261) or []
+        except Exception:
+            sel = []
+        try:
+            conf = c.dispatch("redis-get-student-confirmed-course", courseid=0, curid=0, hid=0) or []
+        except Exception:
+            conf = []
+        sel_open = bool(selstate and (selstate.get("isstart") in (True, "true", 1, "1") or selstate.get("open")))
         with _state["lock"]:
             _state["status"] = {
-                "selection": sel,
+                "selection": {"open": sel_open, "raw": selstate},
                 "courses": courses,
+                "selected": sel,
+                "confirmed": conf,
                 "student": c.name,
                 "time": datetime.datetime.now().strftime("%H:%M:%S"),
             }
