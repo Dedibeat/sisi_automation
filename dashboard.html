@@ -225,7 +225,7 @@ function invalidateVariants(){scheduleVariants=[];activeVariantIndex=0;appliedVa
 function autoPick(){if(!planner||variantBusy)return;const panel=$('variantPanel'),list=$('variantList'),button=$('autoPick');panel.hidden=false;if(scheduleVariants.length){renderVariants();panel.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}variantBusy=true;list.setAttribute('aria-busy','true');list.innerHTML='<div class="variant-loading">Building and ranking schedule variants locally…</div>';button.disabled=true;panel.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});requestAnimationFrame(()=>setTimeout(()=>{try{scheduleVariants=localScheduleVariants();activeVariantIndex=0;appliedVariantIndex=scheduleVariants.findIndex(variant=>variant.signature===variantSignature(picks));renderVariants()}finally{variantBusy=false;button.disabled=false}},0))}
 function schedulePayload(){const schedule={};for(const c of planner||[])if(isComplete(c))schedule[c.courseid]=pickedSlots(picks[c.courseid]).map(s=>s.hid);return schedule}
 $('autoPick').onclick=autoPick;$('closeVariants').onclick=()=>{$('variantPanel').hidden=true};$('resetPicks').onclick=clearSchedule;$('clearVariantSchedule').onclick=clearSchedule;$('clearExclusions').onclick=()=>{invalidateVariants();autoExcluded.clear();renderPlanner()};$('reviewPlan').onclick=()=>runAction('select',{dry:1,schedule:schedulePayload()},false);
-load();setInterval(load,15000);
+load();setInterval(load,5000);
 </script>
 </body>
 </html>

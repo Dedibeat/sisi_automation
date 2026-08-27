@@ -97,9 +97,9 @@ def refresh():
 
 
 def planner_data():
-    """Group data per course (cached 60s)."""
+    """Group data per course (cached 30s)."""
     now = datetime.datetime.now()
-    if _planner["data"] and _planner["ts"] and (now - _planner["ts"]).seconds < 60:
+    if _planner["data"] and _planner["ts"] and (now - _planner["ts"]).seconds < 30:
         return _planner["data"]
     try:
         c = Client()
@@ -484,7 +484,7 @@ async function action(kind,opts){
     const d=await r.json(); alert(d.error||('✅ '+(d.cmd||'started')));
   }catch(e){alert('⚠ '+e)} finally{busy=false; document.querySelectorAll('.btn').forEach(b=>b.disabled=false);}
 }
-load(); setInterval(load,15000);
+load(); setInterval(load,5000);
 </script></body></html>"""
 
 # The approachable dashboard lives in its own file so copy, layout, and
