@@ -293,3 +293,19 @@ consistent with prior cross-user read findings.
   without selecting. Fix: hard time-gate now in place + verify via state before declaring success.
 - `confirmed_courses()`/`selected_courses()` param style: use the web app's zeros form.
 - add feed-based success verification + settle-delay before post-burst verification.
+
+## Internal network recon (campus LAN, 2026-08-27, read-only, authorized)
+Context: user's machine on NUM campus LAN (10.3.122.102, egress 157.15.6.105). Tor dead on this network; RTT to SISI APIs 30ms. Split-horizon DNS reveals internal IPs.
+
+**DNS enumeration (147-name wordlist → 26 hits):** known SISI hosts all have internal 10.0.80.x IPs (teach-sisi=support3=stud-api=mig_sisi → 10.0.80.32 reverse proxy). New internal-only names:
+- `portal.num.edu.mn` → 10.0.80.87 — internal-only ASP.NET portal, `Home` + `Staff` controllers, 500s on everything (broken, ASP.NET 4.0/IIS10). PRIME candidate if revived (staff plan-editing surface?).
+- `test.num.edu.mn` → 10.0.0.19 (down), `test1` → 10.0.90.21 (LiteSpeed, 404)
+- `hr.num.edu.mn` → 10.0.70.71 — **Veritech ERP login page** (nginx; separate HR system)
+- `kiosk.num.edu.mn` → 10.0.80.19 + 10.0.80.17 — HTTP.sys (WCF-style) services, no endpoints found at common paths
+- `stud` → 10.0.90.9 (webmail/email service page), `log` → 10.0.0.5, `research` → 10.0.40.81 (broken IIS app), `library` → 10.0.90.21, `erp` → 10.0.70.50 (nginx default), `finance` → 10.0.70.40 (HTTP.sys, :8080 dead)
+
+**Ping sweep** 10.0.80.0/24 + 10.0.90.0/24 + 10.0.0.0/24: 303 hosts up (10.0.90.x densely populated — office/staff segment).
+
+**Key negatives (definitive):** student journal routes (`/journal/Attendance`, `qrAttendance`) 404 on ALL deployments — internal and public (support2/support.num.edu.mn/sisi/stud-ejournal/journal host). QR attendance feature dormant server-side. Internal API surfaces == public surfaces. No hidden registrar/plan-editing API found.
+
+**Conclusion:** campus network benefit = 30ms automation + internal visibility (portal/ERP/kiosk hosts for future reference). No new exploitable SISI surface.
