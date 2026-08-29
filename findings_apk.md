@@ -309,3 +309,45 @@ Context: user's machine on NUM campus LAN (10.3.122.102, egress 157.15.6.105). T
 **Key negatives (definitive):** student journal routes (`/journal/Attendance`, `qrAttendance`) 404 on ALL deployments — internal and public (support2/support.num.edu.mn/sisi/stud-ejournal/journal host). QR attendance feature dormant server-side. Internal API surfaces == public surfaces. No hidden registrar/plan-editing API found.
 
 **Conclusion:** campus network benefit = 30ms automation + internal visibility (portal/ERP/kiosk hosts for future reference). No new exploitable SISI surface.
+
+---
+## 🟢 QR generation as teacher — full flow + authz gaps (2026-08-29, fresh OAuth, Tor)
+
+Reconstructed from teach_app.js (course.vue/journal components) and verified
+live on teach-sisi.num.edu.mn/api with a **fresh OAuth token** (minted
+studPlan JWTs now REJECTED here since the redeploy — 401; corrects the Aug-23
+"two auth tiers" note).
+
+### Teacher flow (from the app)
+```
+[course list]  GET /api/journal/getCourseWithTask?priv_hash=<ph>
+                    → courses[] {courseId, courseName, courseIndex, tasks[]}
+[lesson rows]  GET /api/journal/getGroupAttendance?priv_hash&acid&groupid[&oid]
+                    → per-day entries (oid + odate)  ← the QR button rows
+[lesson QR]    GET /api/journal/generateQRdata?priv_hash&acid&groupid&oid
+                    → {"ttl": <sec>, "data": "<payload>"}   (null off-term)
+[event QR]     GET /api/sdp/generateQRdata?priv_hash&eventRegisterId=<id>
+                    → {"status":0,...} for unknown id
+[events]       GET /api/sdp/current?priv_hash  +  /api/tdp/registeredEvent?priv_hash&yr=
+```
+Students scan `data` → app POSTs /journal/qrAttendance?sih= {qrText, attendanceDate, lat, lng}.
+
+### Verified authz (fresh student OAuth token, all routes read-only)
+| # | Finding | Evidence |
+|---|---|---|
+| QR-1 | **Cross-account QR generation**: `generateQRdata` accepts ANY valid Bearer with ANY teacher priv_hash — student token + teacher privHash → 200 (null off-term; real payload during term). priv_hash NOT bound to token principal. | tA/tB privHashes + student token → 200 null both |
+| QR-2 | **priv_hash is decorative on getCourseWithTask**: garbage priv_hash + valid token → same 39 courses (token-bound data, param ignored). | `garbage-hash` → 200, 39 courses |
+| QR-3 | **All 12 teacher journal/QR routes are LIVE** (200 with proper params). Earlier getGroupStudents/getGroupTeams 404s were missing-param 404s, not dead routes. | full-param map: all 200 |
+| QR-4 | ttl is server-issued (`{"ttl": sec}`); client countdown + qrExpired are cosmetic. Off-term → null (no lesson entries). | oid sweep 1..40 on real acid → all null |
+| QR-5 | Event QR (`sdp/generateQRdata`) live; eventRegisterId 1..60 all unknown ("Үйл ажиллагаа олдсонгүй"); sdp/current + tdp/registeredEvent empty (summer). | sweep |
+
+### Impact (during term)
+Any valid account token (students included) can generate the attendance QR
+for ANY teacher's lesson given (acid, groupid, oid) — acid/groupid are public
+via redis-get-course-schedule (student side); oid = lesson entry id (enumerable
+int). When the student qrAttendance endpoint is deployed, this enables
+attendance forgery/relay. Currently the student-side write path is 404 on all
+hosts (feature dormant) — server-side validation of qrText/GPS/time unknown.
+
+Tool: `sisi_qr.py` — `--courses`, `--qr <ph> <acid> <gid> <oid> [--out]`,
+`--qr-event`, `--events`, `--students`, `--map`. All ghost/Tor.
