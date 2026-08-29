@@ -351,3 +351,59 @@ hosts (feature dormant) — server-side validation of qrText/GPS/time unknown.
 
 Tool: `sisi_qr.py` — `--courses`, `--qr <ph> <acid> <gid> <oid> [--out]`,
 `--qr-event`, `--events`, `--students`, `--map`. All ghost/Tor.
+
+---
+## 🟠 Deeper dig — teacher QR surface (2026-08-29 cont., read-only, Tor)
+
+### QR-6 · Server-side validation oracles (generateQRdata)
+- **acid existence is validated**: real acid → `200 null` (no active entry),
+  garbage acid → `500 {"Message":"An error has occurred."}` — an acid
+  validity oracle.
+- **oid is NOT validated**: any oid (incl. 99999999) → `200 null` off-term.
+  During term, valid oid → `{"ttl":...,"data":...}` payload.
+
+### QR-7 · Attendance config & types (live)
+`getAttendanceConfig?acid&groupid` → `[1]`; `getAttendanceType` →
+1 Ирсэн (present), 2 Тасалсан (absent), 3 Өвчтэй (sick), 4 Чөлөөтэй (free),
+5 Хоцорсон (late). Validates the attendance-type model for the QR write path.
+
+### QR-8 · Legacy SISi v4 e-journal handlers — UNAUTHENTICATED (sisi.num.edu.mn)
+`sisi_v4/static/handler/e_Journal/*` responds WITHOUT any auth:
+- `getOroltHandler.ashx?gid=<int>` → XML lesson entries (`OD` date + `PID`
+  entry id) for ANY group id — lesson-entry enumeration oracle (PID format
+  visible: 7-digit ints, e.g. 2578613).
+- `irtsHandler.ashx?gid=` → XML attendance records for any group.
+- `getDateHandler.ashx` → server time (XML).
+- `comboHandler.ashx?subjid=` → 500 **SQL error disclosure**: "Could not find
+  stored procedure 'usp_startCombo'".
+- `studentNameHandler.ashx?gid=` → 500 null-ref (no students in 2013 group).
+- Data is a **2013 archive** (all probed groups return 2013.9.x dates) —
+  stale, but the auth gap is structural and the handlers are live.
+- Legacy `getpic.ashx?id=` returns the SAME placeholder JPEG for every id —
+  no photo IDOR.
+- Legacy PIDs (2013 entries) tested as `oid` in new-system generateQRdata →
+  `null` (entry tables/scope differ).
+
+### QR-9 · getEmpDetail — employee PII for any staff hash (student token OK)
+`top/getEmpDetail?priv_hash=<hash>` (ANY valid Bearer) → full employee record:
+privHash + pubHash + fullName + status + all positions with
+unit/department/emails (e.g. bolormaa.ba@num.edu.mn). Garbage hash → 500.
+This is the staff_hashes harvest source; adds emails as fresh PII. All 1,758
+hashes enumerate.
+
+### QR-10 · Teacher API identity is TOKEN-BOUND (priv_hash decorative)
+`main/getTeacherCourses|getTeacherCurrentCourses|getJGroups|sdp/list|
+tdp/registeredEvent` → 200 but **empty** for a student token, regardless of
+priv_hash. The API derives the principal from the Bearer; priv_hash is only a
+routing hint. Consequence: cross-identity READS are blocked (empty), while
+`generateQRdata`/`getEmpDetail`/`getCourseWithTask` still answer to any
+priv_hash (QR-1/QR-2/QR-9) — inconsistent enforcement worth re-testing in-term.
+
+### QR-11 · Misc
+- `menu/lists` → full teacher-app menu tree (modules: report, satisfaction
+  survey, news, help, staff, program, course, course schedule).
+- Legacy `eJournal.html`/`newcourse.htm` (admin course-editor shell) load
+  unauthenticated; their handlers 404/missing → no functional admin access.
+- Student journal paths (`/journal/Attendance`, `qrAttendance`, `buildings`,
+  `Assignment`, `topicPlans`) still 404 on every host with the fresh token —
+  QR write path remains dormant.

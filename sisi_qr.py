@@ -73,6 +73,10 @@ def main():
     ap.add_argument("--events", action="store_true")
     ap.add_argument("--students", nargs=3, metavar=("PRIV_HASH", "ACID", "GROUPID"))
     ap.add_argument("--map", action="store_true")
+    ap.add_argument("--emp", metavar="PRIV_HASH", help="employee PII via top/getEmpDetail")
+    ap.add_argument("--types", action="store_true", help="attendance config + types for a real acid/group")
+    ap.add_argument("--legacy", metavar="GID", help="legacy e-journal lesson entries (getOroltHandler, no auth)")
+    ap.add_argument("--menu", action="store_true", help="teacher app menu tree (menu/lists)")
     ap.add_argument("--ph", default=None, help="priv_hash override (default: first staff hash)")
     ap.add_argument("--out", default=None, help="output PNG for QR payloads")
     args = ap.parse_args()
@@ -152,6 +156,41 @@ def main():
                   params={"priv_hash": ph, "acid": acid, "groupid": gid},
                   headers=H, timeout=20)
         print(f"getGroupStudents -> {r.status_code} {r.text[:300]}")
+        return
+
+    if args.emp:
+        r = s.get(f"{TEACH}/top/getEmpDetail", params={"priv_hash": args.emp}, headers=H, timeout=20)
+        print(f"getEmpDetail -> {r.status_code}")
+        if r.status_code == 200:
+            d = r.json()
+            print(f"  {d.get('fullName')} ({d.get('status')})")
+            for p in d.get('positions') or []:
+                emails = ', '.join(e.get('email','') for e in p.get('emails') or [])
+                print(f"    {p.get('positionName')} @ {p.get('departmentUnitName','')} {emails}")
+        return
+
+    if args.types:
+        acid, gid = 181946, 35635
+        r = s.get(f"{TEACH}/journal/getAttendanceConfig", params={"priv_hash": ph, "acid": acid, "groupid": gid}, headers=H, timeout=20)
+        print(f"getAttendanceConfig -> {r.status_code} {r.text[:120]}")
+        r = s.get(f"{TEACH}/journal/getAttendanceType", params={"priv_hash": ph, "acid": acid, "groupid": gid}, headers=H, timeout=20)
+        print(f"getAttendanceType   -> {r.status_code} {r.text[:200]}")
+        return
+
+    if args.legacy:
+        # unauthenticated legacy e-journal handlers (2013 archive)
+        B = "https://sisi.num.edu.mn/sisi_v4/static/handler/e_Journal"
+        r = s.get(f"{B}/getOroltHandler.ashx?gid={args.legacy}", timeout=15)
+        print(f"getOroltHandler gid={args.legacy} -> {r.status_code} len={len(r.content)}")
+        print(r.text[:500])
+        return
+
+    if args.menu:
+        r = s.get(f"{TEACH}/menu/lists", params={"priv_hash": ph}, headers=H, timeout=20)
+        print(f"menu/lists -> {r.status_code}")
+        if r.status_code == 200:
+            for it in r.json():
+                print(f"  {it.get('name')} [{it.get('path')}]")
         return
 
     if args.map:
