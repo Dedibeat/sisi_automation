@@ -407,3 +407,32 @@ priv_hash (QR-1/QR-2/QR-9) — inconsistent enforcement worth re-testing in-term
 - Student journal paths (`/journal/Attendance`, `qrAttendance`, `buildings`,
   `Assignment`, `topicPlans`) still 404 on every host with the fresh token —
   QR write path remains dormant.
+
+---
+## 🟡 Attendance EDIT path — authz verified token-bound (2026-08-29, no-op probes)
+
+`POST /journal/setAttendance` (params priv_hash, acid, groupid; body
+`[{oid, studentAttendances:[{priv_hash, attendanceId 1-5, typeId:1}]}]`):
+
+| Test (all no-op: bogus oid + bogus student hash) | Result |
+|---|---|
+| student token + librarian hash + real acid/group | `200 {"status":0,"message":"Та зөвхөн өөрийн бүлгийн ирцийг бүртгэх боломжтой."}` (only your own group) |
+| student token + **REAL course teacher hash** (П.Далайжаргал, owns acid 181946) | same rejection |
+| student token + random teacher hash | same rejection |
+| garbage token | 401 |
+
+**Verdict (QR-12):** the write gate is TOKEN-bound, not priv_hash-bound. A
+student token reaches the handler (HTTP-level auth is token-presence-only) but
+the domain rule rejects any group the token's identity doesn't own. **Attendance
+editing is NOT possible with a student token** — even impersonating the real
+teacher's hash. A legit teacher token edits only their own group (same check).
+setAttendanceConfig → 500 on invalid acid (target validation), no state change.
+
+### ⭐ QR-13 · Student privHash leak source identified (in-term)
+The teacher app keys attendance by `student.priv_hash` — the roster
+(`getGroupStudents`/attendance data, consumed as `allStudents[].priv_hash`)
+must return each student's privHash during term. `getGroupStudents` is LIVE and
+accepts the student token (200 [] off-term, no 401) → **in-term, the group
+roster is the student privHash harvest source** (sih per student per group).
+This was the open "student privateHash leak hunt" — the answer is the teacher
+roster endpoint, pending in-term confirmation of the roster field layout.
