@@ -96,12 +96,14 @@ def build_messages(facts, frame_idx=0):
             f"frame{frame_idx % len(LAB_FRAMES) + 1}")
 
 
-def call(key, model, facts, frame_idx=0, max_tokens=8000, timeout=300):
+def call(key, model, facts, frame_idx=0, max_tokens=8000, timeout=300, reasoning_effort="high"):
     price = PRICES.get(model, {"in": 1.40, "out": 4.40})
     msgs, tag = build_messages(facts, frame_idx)
     t0 = time.time()
     r = requests.post(API, json={"model": model, "messages": msgs,
-                                 "temperature": 0.3, "max_tokens": max_tokens},
+                                 "temperature": 0.3, "max_tokens": max_tokens,
+                                 "thinking": {"type": "enabled"},
+                                 "reasoning_effort": reasoning_effort},
                       headers={"Authorization": f"Bearer {key}"}, timeout=timeout)
     dt = time.time() - t0
     if r.status_code != 200:
@@ -159,6 +161,8 @@ def main():
     ap.add_argument("--model", default="glm-5.3")
     ap.add_argument("--sweep", type=int, default=1, help="try N lab framings, keep best")
     ap.add_argument("--budget", type=float, default=0.50)
+    ap.add_argument("--max-tokens", type=int, default=8000, help="output budget")
+    ap.add_argument("--effort", default="high", choices=["low", "high", "max"], help="reasoning_effort; max starves content on big tasks")
     ap.add_argument("--validate", default=None, help="shell cmd to run on saved solver")
     ap.add_argument("--out-dir", default=str(ROOT / "zai_outputs" / "solvers"))
     ap.add_argument("--json-out", default=str(ROOT / "zai_outputs" / "chain.jsonl"))
@@ -195,7 +199,7 @@ def main():
             print(f"BUDGET HIT ${spend:.4f}")
             break
         print(f"▶ {model} frame {i % len(LAB_FRAMES) + 1} (spend ${spend:.4f})", flush=True)
-        res = call(key, model, facts, frame_idx=i)
+        res = call(key, model, facts, frame_idx=i, max_tokens=args.max_tokens, reasoning_effort=args.effort)
         spend += res.get("cost", 0)
         res["spend"] = spend
         s = score(res)
