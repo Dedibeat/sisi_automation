@@ -62,10 +62,37 @@ def main():
                 if x.get("fullName") == t[3]:
                     teacher_hashes.append(x["privHash"])
                     break
+    # global sentinel: rotating sample of staff hashes (catch the FIRST journal gen)
+    import random as _rnd
+    _rnd.seed(7)
+    sentinel = [(x["fullName"], x["privHash"]) for x in _rnd.sample(staff, min(40, len(staff)))]
+    sent_idx = 0
+    last_sent_scan = 0.0
+    print(f"[{time.strftime('%H:%M:%S')}] sentinel armed: {len(sentinel)} staff hashes (slow scan)", flush=True)
     while True:
         today = _dt.date.today()
         sd = (today - _dt.timedelta(days=3)).strftime("%Y-%m-%d")
         ed = (today + _dt.timedelta(days=7)).strftime("%Y-%m-%d")
+        # slow global sentinel scan (one staff hash per loop iteration)
+        if time.time() - last_sent_scan > 5:
+            nm, th = sentinel[sent_idx % len(sentinel)]
+            sent_idx += 1
+            last_sent_scan = time.time()
+            k = ("sentinel", th, sd)
+            if k not in found:
+                try:
+                    r = sess.get(f"{TEACH}/journal/orolts",
+                                 params={"priv_hash": th, "startDate": sd, "endDate": ed},
+                                 headers=H, timeout=12)
+                    body = r.text.strip()
+                    if r.status_code == 200 and body not in ("null", "[]", ""):
+                        found.add(k)
+                        print(f"🎯🎯 {time.strftime('%H:%M:%S')} GLOBAL SENTINEL HIT [{nm}] {th[:6]}: {body[:200]}", flush=True)
+                        with open(logf, "a") as f:
+                            f.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "ep": "sentinel-orolts",
+                                                 "name": nm, "hash": th, "body": body[:2000]}, ensure_ascii=False) + "\n")
+                except Exception:
+                    pass
         for th in teacher_hashes:
             k = ("orolts", th, sd, ed)
             if k in found:
