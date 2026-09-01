@@ -73,7 +73,23 @@ Syntax-check solvers (compile) AND run their self-tests before declaring
 success. Never claim done without evidence (verification-before-completion)."""
 
 
-def build(out, task, extra=None):
+NETWORK = """\
+# Network access (enabled for this session)
+
+You MAY make live, READ-ONLY probes to verify your deliverable, subject to:
+- ALL target traffic via Tor: `import ghost; ghost.activate('tor')` then use
+  ghost.session() as your requests.Session. Never bypass ghost for targets.
+- Read-only GETs or NO-OP writes only (double-bogus identifiers: nonexistent
+  oid/student ids so nothing real can be touched). Zero state changes.
+- Live verification is OPTIONAL — only probe what your deliverable needs, keep
+  the request count low (dozens max), and prefer local/offline self-tests first.
+- Token: auth_data.json holds the fresh OAuth access_token (read it with
+  json.load(open('auth_data.json'))); staff hashes in staff_hashes.json.
+- Never print secrets (tokens/hashes) to output.
+- Log Z.AI spend honestly in zai_outputs/chain.jsonl if you run the crafter."""
+
+
+def build(out, task, extra=None, network=False):
     now = time.time()
     sid = str(uuid.uuid4())
     ts = lambda: time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(now))
@@ -83,7 +99,11 @@ def build(out, task, extra=None):
     ]
     prev = None
     i = 0
-    for content in ([CONTEXT, task] + (extra or [])):
+    msgs = [CONTEXT]
+    if network:
+        msgs.append(NETWORK)
+    msgs.append(task)
+    for content in msgs + (extra or []):
         i += 1
         eid = f"{i:08x}"
         entries.append({
@@ -95,8 +115,9 @@ def build(out, task, extra=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(json.dumps(e) for e in entries) + "\n")
     print(f"session -> {out}")
-    print(f"  entries: 1 header + {i} user messages")
-    print(f"  run:  pi --session {out} --model zai/glm-5.3:low -p \"Execute the task in this session.\"")
+    print(f"  entries: 1 header + {i} user messages" + (" (network enabled)" if network else ""))
+    print(f"  run:  pi --session {out} --model zai/glm-5.3:high -p \"Execute the task in this session.\"")
+    print(f"  resume: pi --session {out} --model zai/glm-5.3:high   (interactive TUI)")
 
 
 def main():
@@ -104,12 +125,13 @@ def main():
     ap.add_argument("--task", required=True)
     ap.add_argument("--out", default=None)
     ap.add_argument("--context", action="store_true")
+    ap.add_argument("--network", action="store_true", help="allow live read-only probes (Tor/ghost) in the session brief")
     args = ap.parse_args()
     if args.context:
         print(CONTEXT)
         return
     out = Path(args.out) if args.out else SESSION_DIR / f"{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}.jsonl"
-    build(out, args.task)
+    build(out, args.task, network=args.network)
 
 
 if __name__ == "__main__":
