@@ -436,3 +436,28 @@ accepts the student token (200 [] off-term, no 401) → **in-term, the group
 roster is the student privHash harvest source** (sih per student per group).
 This was the open "student privateHash leak hunt" — the answer is the teacher
 roster endpoint, pending in-term confirmation of the roster field layout.
+
+### QR-14 · NoteFileAccess IDOR — full extent + evidence (2026-09-01, live)
+`GET phost.num.edu.mn/journal/NoteFileAccess?fileID=<int>` (Bearer required, ANY
+user, no course-ownership check) → `200 {"https://phost.num.edu.mn/journal/AccessFile?url=<hash>"}`.
+- **Extent (fresh full scan, fileID 1..3000): 242 unique valid files** in
+  fileIDs 3..311 (35 contiguous runs, longest 42; nothing beyond 311).
+- **AccessFile URL = bearer-equivalent**: the signed URL downloads content with
+  **NO additional auth** (verified: 200, 1.16MB PDF, no Authorization header).
+  URL rotates per call (each NoteFileAccess returns a fresh hash) but each is
+  immediately usable.
+- **Content distribution** (71-file sampled metadata): application/pdf 58
+  (lectures/seminars + full textbooks, e.g. "Introduction to Telephones and
+  Telephone Systems" 2MB; "Семинар №1 Жорданы хувиргалт..." linear algebra),
+  docx 6, octet-stream 4, jpeg 2, png 1.
+- **PII exposure**: lecture title slides embed teacher identity — e.g. Physics
+  lecture: "Физик Н.Цогбадрах, доктор, дэд проф." with phone + email fields
+  filled on the slide.
+- **Impact**: university-wide access to all course lesson files regardless of
+  enrollment; copyrighted materials (full textbooks); teacher PII; course-
+  content intelligence for targeting.
+- **Root cause**: (1) fileID sequential/enumerable, (2) no binding of the file
+  to the token's course membership, (3) signed download URL carries no expiry
+  enforcement client-side.
+- **Remediation**: bind NoteFileAccess to token→course→file membership;
+  require auth on AccessFile; add expiry + audit.
