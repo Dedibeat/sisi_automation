@@ -16,3 +16,5 @@ sisiprep_report.html
 bot.log
 snapshots/
 roster_harvest.jsonl
+saved-session.html
+saved-session.jsonl
