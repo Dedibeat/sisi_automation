@@ -783,3 +783,9 @@ User asked: "is there automatic way to refresh token?"
 - Result: **0/1758 have any 2026/1 journal entries** (`empty` × 1758, zero 401s). Definitive: the term's orolts are NOT minted server-side for anyone yet — a batch/publication timing matter, not per-teacher.
 - Note: the first attempt used a stale token → 99×401 (endpoint validates Bearer; Redis dispatcher does not). Refreshed auth → all 200-empty.
 - No orolts → no generateQRdata mint attempts were possible (mint-on-hit armed in `staff_orolt_scan.py` for when data lands).
+
+### Session 17 — event QR sweep (sdp/*) + full staff orolts scan (2026-09-01)
+- Full-corpus staff orolts scan (fresh token): **0/1758** staff have 2026/1 journal entries. Journal data not minted server-side for anyone (batch/publication timing).
+- Event surface swept: `sdp/detail?eventRegisterId=` is a **live IDOR** — event metadata (name, dates, capacity 200/100, eligible units, responsible teacher name+position, location) enumerable with NO auth (no priv_hash, no ownership check). Only 2 events exist in ids 1..2000 (eid=4: "Ажлын байрны өдөрлөгийн сургалт" 2025-26 autumn cap 200; eid=6: same, spring 2025 cap 100).
+- **`sdp/generateQRdata` is TOKEN-identity-bound** (unlike `journal/generateQRdata`): student token → `{status:0,"Таньд QR үүсгэх эрх байхгүй байна"}` even with the responsible teacher's priv_hash (Н.Ариунзаяа e51c0512). `sdp/studList` → null for student token. `sdp/qrConfirmCnt` → 0.
+- Conclusion: with a student token, NO QR payload is mintable today (journal: no orolts; event: token-bound). QR-1 (journal QR answers any hash) stays valid but needs orolts for in-term proof.

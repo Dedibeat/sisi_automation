@@ -21,3 +21,6 @@ saved-session.jsonl
 staff_orolt_scan_state.json
 staff_orolt_hits.jsonl
 staff_orolt_mints.jsonl
+sdp_event_hits.jsonl
+sdp_payload_eid*.json
+sdp_studs_eid*.json
