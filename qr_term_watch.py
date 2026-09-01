@@ -55,6 +55,8 @@ def main():
     found = set()
     logf = ROOT / "qr_watch_hits.jsonl"
     import datetime as _dt
+    _hb = 0
+    _auth_mtime = (ROOT / "auth_data.json").stat().st_mtime
     teacher_hashes = []
     for t in tuples:
         if t[3]:
@@ -70,6 +72,20 @@ def main():
     last_sent_scan = 0.0
     print(f"[{time.strftime('%H:%M:%S')}] sentinel armed: {len(sentinel)} staff hashes (slow scan)", flush=True)
     while True:
+        # self-heal: reload auth_data.json if the user refreshed the token
+        try:
+            mtime = (ROOT / "auth_data.json").stat().st_mtime
+            if mtime != _auth_mtime:
+                stud = json.load(open(ROOT / "auth_data.json"))
+                tok = stud["access_token"]
+                H = {"Authorization": f"Bearer {tok}"}
+                _auth_mtime = mtime
+                print(f"[{time.strftime('%H:%M:%S')}] ♻️ auth_data.json reloaded (token refreshed)", flush=True)
+        except Exception:
+            pass
+        _hb += 1
+        if _hb % 20 == 0:
+            print(f"[{time.strftime('%H:%M:%S')}] heartbeat: polling ok (sentinel idx {sent_idx % len(sentinel)})", flush=True)
         today = _dt.date.today()
         sd = (today - _dt.timedelta(days=3)).strftime("%Y-%m-%d")
         ed = (today + _dt.timedelta(days=7)).strftime("%Y-%m-%d")
