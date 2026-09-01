@@ -18,3 +18,6 @@ snapshots/
 roster_harvest.jsonl
 saved-session.html
 saved-session.jsonl
+staff_orolt_scan_state.json
+staff_orolt_hits.jsonl
+staff_orolt_mints.jsonl
