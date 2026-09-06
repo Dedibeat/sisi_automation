@@ -463,3 +463,24 @@ user, no course-ownership check) → `200 {"https://phost.num.edu.mn/journal/Acc
   enforcement client-side.
 - **Remediation**: bind NoteFileAccess to token→course→file membership;
   require auth on AccessFile; add expiry + audit.
+
+### QR-15 · journal/getCourseWithTask — global task registry leak (2026-09-01, live)
+`GET teach-sisi.num.edu.mn/api/journal/getCourseWithTask?priv_hash=<ANY>` with a
+student Bearer returns the SAME 29KB dataset for every priv_hash (verified
+identical bytes across different teacher hashes) — a global catalog of
+**39 courses across ALL departments** with **44 tasks** (all "Асуудал
+шийдвэрлэх даалгавар" type, status Идэвхтэй/active), each with: id
+(368483…459949), name, description, allowAttach, createdDate, sentCount
+(submissions), and **21 tasks carry attachment fileIds** (fileId 1113…95778)
+pointing into the phost TeacherAccess file space (separate from NoteFileAccess;
+fileId 1113/1717 are also NoteFileAccess-readable). Course/task/filename
+metadata leaks the full historical assignment registry with zero
+authorization filtering.
+
+### QR-16 · top/searchEmps staff directory (2026-09-01, live)
+`GET teach-sisi.num.edu.mn/api/top/searchEmps?str=<single letter>` (student
+Bearer, no role check) returns the ENTIRE staff directory in one call per
+letter: privHash + pubHash + lastName/firstName/fullName + positions[] +
+workPhones[] + emails[]. Alphabet sweep → **1772 unique staff** (old corpus
+1758: +76 new). Coverage: emails on 1523 (86%), workPhones on 378. pubHash
+map for all staff is new (usable where public hashes gate access).
