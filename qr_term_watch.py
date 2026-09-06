@@ -57,6 +57,19 @@ def main():
     import datetime as _dt
     _hb = 0
     _auth_mtime = (ROOT / "auth_data.json").stat().st_mtime
+    # controller-deploy sentinel: the student journal controller (qrAttendance,
+    # buildings, Attendance) was 404 on every host last checked. The moment it
+    # deploys, the attendance-write chain becomes testable. Probe reachability.
+    STUD_API = "https://stud-api.num.edu.mn"
+    ctrl_state = ROOT / "qr_controller_state.json"
+    ctrl_last = {}
+    if ctrl_state.exists():
+        try:
+            ctrl_last = json.loads(ctrl_state.read_text())
+        except Exception:
+            pass
+    _flip_tested = set()
+    _ctrl_hb = 0
     teacher_hashes = []
     for t in tuples:
         if t[3]:
@@ -86,6 +99,29 @@ def main():
         _hb += 1
         if _hb % 20 == 0:
             print(f"[{time.strftime('%H:%M:%S')}] heartbeat: polling ok (sentinel idx {sent_idx % len(sentinel)})", flush=True)
+        # controller-deploy probe every ~16 iterations (~7 min)
+        _ctrl_hb += 1
+        if _ctrl_hb % 16 == 0:
+            for ep, meth in [("/journal/qrAttendance", "post"), ("/journal/buildings", "get"), ("/journal/Attendance", "post")]:
+                key = ep
+                try:
+                    if meth == "post":
+                        rr = sess.post(f"{STUD_API}{ep}", params={"sih": stud["sih"]}, json={}, headers=H, timeout=12)
+                    else:
+                        rr = sess.get(f"{STUD_API}{ep}", params={"sih": stud["sih"]}, headers=H, timeout=12)
+                    st = rr.status_code
+                except Exception as e:
+                    st = f"err:{type(e).__name__}"
+                if ctrl_last.get(key) != st:
+                    was = ctrl_last.get(key, "unseen")
+                    ctrl_last[key] = st
+                    ctrl_state.write_text(json.dumps(ctrl_last))
+                    flag = "⚠️" if (isinstance(st, int) and st != 404) else "·"
+                    print(f"[{time.strftime('%H:%M:%S')}] {flag} controller {ep}: {was} -> {st}", flush=True)
+                    if isinstance(st, int) and st != 404 and key not in _flip_tested:
+                        _flip_tested.add(key)
+                        print(f"🎯🎯🎯 {time.strftime('%H:%M:%S')} STUDENT JOURNAL CONTROLLER LIVE ({ep} -> {st})! "
+                              f"Attendance-write chain testable NOW. Manual: POST {STUD_API}{ep} with a minted qrText.", flush=True)
         today = _dt.date.today()
         sd = (today - _dt.timedelta(days=3)).strftime("%Y-%m-%d")
         ed = (today + _dt.timedelta(days=7)).strftime("%Y-%m-%d")
@@ -123,6 +159,24 @@ def main():
                     print(f"🎯 {time.strftime('%H:%M:%S')} OROLTS {th[:6]} {sd}..{ed}: {body[:200]}", flush=True)
                     with open(logf, "a") as f:
                         f.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "ep": "orolts", "body": body[:2000]}, ensure_ascii=False) + "\n")
+                    # authz model test: same window under a FOREIGN hash
+                    foreign = None
+                    for x in staff:
+                        if x.get("privHash") != th:
+                            foreign = x["privHash"]
+                            break
+                    if foreign:
+                        try:
+                            rf = sess.get(f"{TEACH}/journal/orolts",
+                                          params={"priv_hash": foreign, "startDate": sd, "endDate": ed},
+                                          headers=H, timeout=12)
+                            fb = rf.text.strip()
+                            verdict = "HASH-DRIVEN (any hash sees data)" if (rf.status_code == 200 and fb not in ("null", "[]", "")) else "TOKEN-BOUND/empty"
+                            print(f"   🔑 authz test: same window, foreign hash {foreign[:6]} -> {rf.status_code} {verdict}", flush=True)
+                            with open(logf, "a") as f:
+                                f.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "ep": "orolts-authz-test", "hash": th[:6], "foreign": foreign[:6], "verdict": verdict}, ensure_ascii=False) + "\n")
+                        except Exception:
+                            pass
             except Exception:
                 pass
         for subj, acid, gid, teacher in tuples:
