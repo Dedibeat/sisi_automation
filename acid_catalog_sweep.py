@@ -23,15 +23,16 @@ from sisi import Client
 ROOT = Path(__file__).parent
 OUT = ROOT / "acid_catalog.jsonl"
 STATE = ROOT / "acid_sweep_state.json"
-LO, HI = 1, 60000
-STEP = 5          # sparse first pass: every 5th courseid (~12k probes)
-WORKERS = 8
+LO, HI = 1, 45000
+STEP = 1          # full dense pass
+WORKERS = 10
 
 
 def main():
     ghost.activate("tor")
     stud = json.load(open(ROOT / "auth_data.json"))
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    claimed = set(state.keys())
     lock = threading.Lock()
     done = [0]
     hits = [0]
@@ -47,8 +48,9 @@ def main():
                 nxt[0] += STEP
             if cid > HI:
                 return
-            if str(cid) in state:
+            if str(cid) in claimed:
                 continue
+            claimed.add(str(cid))
             cls = "miss"
             try:
                 sch = c.dispatch("redis-get-course-schedule", courseid=cid, curid=0)
