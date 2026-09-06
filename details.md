@@ -789,3 +789,58 @@ User asked: "is there automatic way to refresh token?"
 - Event surface swept: `sdp/detail?eventRegisterId=` is a **live IDOR** — event metadata (name, dates, capacity 200/100, eligible units, responsible teacher name+position, location) enumerable with NO auth (no priv_hash, no ownership check). Only 2 events exist in ids 1..2000 (eid=4: "Ажлын байрны өдөрлөгийн сургалт" 2025-26 autumn cap 200; eid=6: same, spring 2025 cap 100).
 - **`sdp/generateQRdata` is TOKEN-identity-bound** (unlike `journal/generateQRdata`): student token → `{status:0,"Таньд QR үүсгэх эрх байхгүй байна"}` even with the responsible teacher's priv_hash (Н.Ариунзаяа e51c0512). `sdp/studList` → null for student token. `sdp/qrConfirmCnt` → 0.
 - Conclusion: with a student token, NO QR payload is mintable today (journal: no orolts; event: token-bound). QR-1 (journal QR answers any hash) stays valid but needs orolts for in-term proof.
+
+## Session 18 — 2026-09-01 (CoT leak forensics + recreation)
+- Analyzed saved-session.jsonl/html (gpt-5.6 "CoT leak" report) — full writeup in cot_leak_analysis.md
+- ROOT CAUSE: Pi stores provider reasoning verbatim; no redaction at storage or export.
+  The full CoT in that session is glm-5.3 (zai, openai-completions `reasoning_content`),
+  NOT gpt-5.6. gpt-5.6 blocks only contain summaries (max 180 chars); true CoT stayed in
+  encrypted_content. thinkingSignature="reasoning_content" = the API field name, not a hash.
+- CODE PATH: pi-ai openai-completions.js `block.thinking += delta` (no redact);
+  session-manager persists verbatim; export-html/index.js base64-embeds all entries;
+  template.js renders block.thinking in .thinking-text divs (escapeHtml only, no redaction).
+- The degenerate "assistant to=functions.edit 天天中彩票" spiral is NOT in the saved export —
+  it came from the user's paste into the current session (deepseek echoes it in its own thinking).
+- RECREATED end-to-end with local mock: mock GLM-style SSE server (reasoning_content) +
+  PI_CODING_AGENT_DIR=/tmp/pileak isolated config → pi headless session stored full fake CoT
+  with thinkingSignature="reasoning_content"; /export HTML embeds + renders it. Identical signature.
+- Files: cot_leak_analysis.md (findings), /tmp/pileak/ (mock server, config, out.html repro)
+
+### Correction (same session) — the gpt-5.6 angle
+- The spiral the user saw IS gpt-5.6 (gpt-5.6-terra), but NOT via reasoning: it's in
+  toolCall arguments (line 217, 41,998 chars; 66 malformed edits) + the validation
+  error echo (line 218). Trigger was a large multi-edit batch after "continue".
+- gpt-5.6-terra usage for that turn: 400 reasoning tokens / 10,751 OUTPUT tokens —
+  the model's visible output collapsed into a repetition loop (gambling-phrase
+  contamination), streamed as edit arguments, rejected by tool, then OpenAI flagged
+  it "for possible cybersecurity risk" → stop=error (line 223).
+- The loop text reads like internal reasoning ("I as model must leave analysis…") —
+  a channel-separation failure: tool-call self-talk spilled into visible output.
+  Actual encrypted reasoning = 138-char summary only. gpt-5.6 CoT never decrypted.
+- Full CoT in thinking blocks remains glm-5.3 (zai, reasoning_content plaintext).
+- Files corrected: cot_leak_analysis.md (spiral section + TL;DR).
+
+### Session 18 — searchEmps staff dir + assignment surface + NoteFileAccess recount (2026-09-01)
+- **top/searchEmps?str=<letter>** (teach-sisi, Bearer-any-user) returns the FULL
+  staff directory: privHash+pubHash+lastName+firstName+positions+workPhones+
+  emails. Alphabet sweep → **1772 unique staff** (old corpus 1758; +76 new;
+  pubHash + workPhones + emails newly harvested per person; emails 1523,
+  workPhones 378). Saved staff_dir_full.json.
+- Student API (stud-api.num.edu.mn, same Bearer): main/GetStudCurrentCourses →
+  6 current courses (subjID: FNDP100 9783, ICSI265 41294, ICSI212 30075,
+  ICSI311 26013, INTE301 38124, LING100 39581); journal/Assignment?sih&subjID
+  → 200 [] for all 6 (no assignments minted at term start).
+- phost file host has THREE file endpoints w/ DIFFERENT authz: NoteFileAccess
+  (Bearer, NO ownership — IDOR), TeacherAccess (session+course_file, ownership),
+  StudentAccess (session+att_id, ownership). Live OAuth sessionid (from
+  auth.num.edu.mn/resource/Me) is required — the stored one was stale (400
+  "нэвтрэнэ үү" → 406 "эрх байхгүй" once live). TeacherAccess/StudentAccess:
+  course_file/att_id id spaces separate from NoteFileAccess; no student-owned
+  ids exist yet → all 406, no baseline.
+- **RECOUNT: NoteFileAccess valid files = 2597 in 1..3000 (86.5%), not 242**
+  (242 was read from a half-written log). Task attachments (getCourseWithTask
+  files[].fileId up to 95778) are a separate TeacherAccess space (1113/1717
+  also NoteFileAccess-valid; 22418+ are not). Extended scan 3001..9000 running.
+- **NoteFileAccess extent FINAL: ~2,700 valid files, fileIDs 3..3113, nothing
+  beyond** (deterministic spread 3001..30000). Content: ~65% PDF, ~27% OOXML
+  (served as octet-stream PK magic), png; 8KB..7.9MB, median ~970KB.

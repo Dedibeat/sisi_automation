@@ -440,8 +440,10 @@ roster endpoint, pending in-term confirmation of the roster field layout.
 ### QR-14 · NoteFileAccess IDOR — full extent + evidence (2026-09-01, live)
 `GET phost.num.edu.mn/journal/NoteFileAccess?fileID=<int>` (Bearer required, ANY
 user, no course-ownership check) → `200 {"https://phost.num.edu.mn/journal/AccessFile?url=<hash>"}`.
-- **Extent (fresh full scan, fileID 1..3000): 242 unique valid files** in
-  fileIDs 3..311 (35 contiguous runs, longest 42; nothing beyond 311).
+- **Extent (scans 1..3000 + 3001..9000 + spread to 30000, state-confirmed):
+  ~2,700 unique valid files in fileIDs 3..3113** (~87% density; 2597 in
+  1..3000 + 107 in 3001..3113; NOTHING valid beyond 3113). CAUTION: a
+  half-written log once misreported 242 — corrected by state recount.
 - **AccessFile URL = bearer-equivalent**: the signed URL downloads content with
   **NO additional auth** (verified: 200, 1.16MB PDF, no Authorization header).
   URL rotates per call (each NoteFileAccess returns a fresh hash) but each is
