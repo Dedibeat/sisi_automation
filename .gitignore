@@ -26,3 +26,5 @@ sdp_payload_eid*.json
 sdp_studs_eid*.json
 note_file_hits*.jsonl
 note_file_state*.json
+acid_catalog.jsonl
+acid_sweep_state.json
