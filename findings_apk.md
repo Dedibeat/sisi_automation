@@ -484,3 +484,31 @@ letter: privHash + pubHash + lastName/firstName/fullName + positions[] +
 workPhones[] + emails[]. Alphabet sweep → **1772 unique staff** (old corpus
 1758: +76 new). Coverage: emails on 1523 (86%), workPhones on 378. pubHash
 map for all staff is new (usable where public hashes gate access).
+
+### QR-17 · redis-get-course-schedule — full 2026/1 timetable enumeration (2026-09-07, live)
+`POST support3.num.edu.mn/cache/cacheget` {catid: "redis-get-course-schedule",
+courseid: 1..45000} with a student Bearer (dispatcher accepts ANY bearer —
+no enrollment/role binding) enumerates the university's ENTIRE live term
+timetable. Full step-1 sweep of courseids 1..45000 → **1358 unique course
+offerings / 6104 lesson slots / 839 distinct named teachers** (of the 1772 in
+the QR-16 staff corpus), each lesson record carrying:
+- subject code + Mongolian name + credit
+- teacher full name + internal employee id (eid, e.g. 10011002365)
+- **precise physical location**: building name + room number (e.g. "Хичээлийн
+  байр 7, 207 тоот", remote campuses "Ховд сургууль…", "Улаанбаатар сургууль…")
+- day of week + exact time block (e.g. "Баасан 07:40-09:10") + lesson type
+  (Лекц/Семинар/Лаборатори) + duration + per-class capacity (cnt/ch)
+- the attendance/academic keys: acid (course-offering schedule id),
+  hid (per-lesson id), groupid + group type (Бүлэглээгүй ungrouped /
+  Нөхцөлт conditional-grouped)
+
+Impact: any authenticated (or dispatcher-any-bearer) user can map every
+teacher's teaching schedule for the term — locations, times, rooms, and class
+sizes — enabling targeted physical presence, phishing with precise "your
+lecture" context (combined with QR-16 PII), and pre-exam class targeting.
+The schedule also exposes the (acid, groupid) attendance keys used by the
+orolt/QR-attendance subsystem (1042 grouped pairs) — the enumeration key for
+the attendance-forgery research chain. Root cause: dispatcher catids are
+unauthenticated-by-design beyond any-bearer; courseid space is sparse/sequential
+and schedules carry no ownership filter. Remediation: bind cache dispatcher
+to the caller's enrollment; require role check for schedule reads.
