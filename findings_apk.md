@@ -869,3 +869,30 @@ can be resolved to a student identity in ≤18 requests, so a roster PDF with
 embedded student hashes would convert directly into PII. (Tooling:
 `notefile_sample.json`; the sample script streams only the first 256 KB per file
 to keep Tor load low.)
+
+### QR-29 · Lesson-in-session gating REFUTED — `generateQRdata` is null inside the window too (2026-09-15, live)
+The last live hypothesis for the QR endgame was: *"the mint is gated on the lesson
+currently being in session"*. `oid_lesson_probe.py` was armed against the
+caller's own timetable and fired **inside** the ICSI265 14:20 lecture window:
+
+```
+[13:50:27] topicPlans acid=181953: 32 oids      # today's oids resolved
+[13:50:31] acid=181953 gid=530728 oid=6139428 -> 200 null
+[13:50:32] acid=181953 gid=530727 oid=6139428 -> 200 null
+           acid=181953 gid=0      oid=6139412 -> 500 {"Message":"An error has occurred."}
+```
+
+Real `acid`, both real `groupId`s (530727/530728), the oid that
+`getOroltHandler.ashx?gid=530728` and `getStudentJournal` both agree is that
+lesson, **inside the lesson's own window** → `200 null`. Only an invalid
+`groupid` produces anything other than `null` (a `500`, i.e. a validity oracle).
+
+Conclusion, now experimentally closed: the QR **mint** is disabled server-side.
+It is not oid-gated, not lesson-time-gated, and not `priv_hash`-gated — every
+input that could plausibly matter has been supplied correctly and the answer is
+still `null`. Together with the `qrAttendance` write controller returning 404 on
+every host, the QR attendance feature is off for this term.
+
+The probe stays armed through the rest of the window and the term: if the
+feature is redeployed mid-term the first non-null body is written to
+`qr_payload_<acid>_<gid>_<oid>.json` and logged loudly.

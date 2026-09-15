@@ -1180,3 +1180,19 @@ unauthenticated, not `sessionid`-gated. The cookie only matters for the legacy
 **pages** (`eJournal.html`, `report.aspx`, `modules/**`). `studentNameHandler`
 without a cookie → null-ref (it needs `gid`), and it returns an empty record with
 one. So: page access = cookie, page role check = absent, handler access = none.
+
+### Session 25 addendum 5 — the QR mint probe fired: hypothesis refuted (QR-29)
+`oid_lesson_probe.py` fired inside the ICSI265 14:20 window at 13:50:27–32:
+
+```
+topicPlans acid=181953: 32 oids
+acid=181953 gid=530728 oid=6139428 -> 200 null
+acid=181953 gid=530727 oid=6139428 -> 200 null
+acid=181953 gid=0      oid=6139412 -> 500 (invalid group = validity oracle)
+```
+
+Real acid, both real journal groupIds, the oid the legacy handler and the journal
+both agree on, **inside the lesson window** → `null`. So the last live reading of
+the QR endgame — "the mint opens when the lesson is in session" — is dead. The
+mint is administratively disabled, full stop. Probe stays armed for a mid-term
+redeploy; first non-null body lands in `qr_payload_*.json`.
