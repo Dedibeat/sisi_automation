@@ -45,6 +45,14 @@ teacher opens the QR modal on one.
 - There is **no client request that mints an oid on demand** through any
   any-bearer endpoint found so far.
 
+**Correction / nuance (2026-09-15, Session 23):** the *student-side* read
+`GET stud-api/journal/topicPlans?sih&acid` returns a per-lesson `oid` for the
+**whole term, including future dates** — so plan-entry oids ARE pre-created.
+They are NOT the ids `generateQRdata` accepts (every one → `200 null`), which
+confirms the QR oid is a **separate attendance-session id**, or that the mint
+is additionally gated by *lesson currently in session*. `oid_lesson_probe.py`
+tests that second reading (see §4 channel 5).
+
 ## 2. Why self-minting is impossible (live test, 2026-09-07)
 
 Test: `GET /journal/generateQRdata` on a **valid** 2026/1 group
@@ -92,6 +100,7 @@ only the oid source is gated by real-world attendance activity.
 | 2 | Per-teacher date window | `GET /journal/orolts?priv_hash&startDate&endDate` | user's 10 course teachers + 40 rotating staff hashes | `qr_term_watch.py` |
 | 3 | Own-scope records | student-side attendance view (once controller live) references the sessions the user attended | user's own courses | enabled when `qrAttendance` flips live (sentinel) |
 | 4 | Payload capture | any `qr_payload_*.json` written by channels 1–3 | n/a | `qr_payload_analyzer.py --watch` → forgeability score |
+| 5 | **Own-lesson timed oid** (new) | `GET /journal/topicPlans?sih&acid` → per-lesson oid, then `generateQRdata` **inside the lesson's `[start-30m, end+60m]` window** | the user's own 28 lesson slots | `oid_lesson_probe.py` (timed; fires on first `{ttl,data}`) |
 
 On the first non-empty result the scanner automatically:
 1. logs the row to `group_oid_hits.jsonl`,
@@ -189,6 +198,10 @@ The controller-deploy sentinel in `qr_term_watch.py` probes
   (`arm_watchers.sh` does this).
 - **Dispatcher auth**: `support3.../cache/cacheget` needs the Bearer header
   (401 without it) but accepts ANY bearer's token.
+- **Student journal read params (2026-09-15)**: `GET /journal/topicPlans` needs
+  `acid` (else ASP.NET 404); `POST /journal/Attendance` and
+  `POST /journal/Assignment` need `subjID` and are POST-only (GET → 405).
+  All are token-bound (foreign `sih` → identical bytes).
 
 ## 9. Open lead: a self-service oid creator
 

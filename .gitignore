@@ -34,5 +34,6 @@ offering_index.json
 group_oid_hits.jsonl
 qr_payload_*.json
 qr_controller_state.json
+oid_lesson_probe.jsonl
 note_file_state*.json
 note_file_hits*.jsonl
