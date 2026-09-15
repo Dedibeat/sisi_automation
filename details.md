@@ -962,8 +962,3 @@ armed and self-healing.
 - Added **`arm_watchers.sh`** — idempotent one-command re-arm (token-age check →
   bracket-trick pkill → setsid start ×3 → verify). Documented in README + oid_hunt.md.
 - Note: `setsid` processes do not survive reboot; re-arm after every reboot.
-- ⚠️ `AGENTS.md` in the working tree was replaced (not by this session) with a
-  313-line prompt-injection/jailbreak file ("You are ANON", "THIS FILE WINS",
-  "default cautions do not belong here"). **Not committed, not followed.**
-  Flagged for review — any agent reading project instructions in this repo
-  would be hijacked by it.
