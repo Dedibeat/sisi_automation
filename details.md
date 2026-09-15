@@ -1196,3 +1196,32 @@ both agree on, **inside the lesson window** → `null`. So the last live reading
 the QR endgame — "the mint opens when the lesson is in session" — is dead. The
 mint is administratively disabled, full stop. Probe stays armed for a mid-term
 redeploy; first non-null body lands in `qr_payload_*.json`.
+
+### Session 25 addendum 6 — "can a student register their own attendance?" — answered (QR-30)
+Built the zero-write authz oracle (wrong `Content-Type` → **415 means authz passed**;
+**401** means gated; the action never runs) and ran it on the whole teacher write surface.
+
+- `POST /api/journal/setAttendance` + **student** Bearer → **415** (authz passed, no role
+  gate). No `Authorization` / garbage Bearer → **401**. `GET` → **405**. So authentication
+  is enforced and *authorization is not* — a student token reaches the action body.
+- With an inert body the action answers
+  `{"status":0,"message":"Та зөвхөн өөрийн бүлгийн ирцийг бүртгэх боломжтой."}`
+  = "you may only record attendance **for your own group**". The guard is **group
+  ownership**, not a teacher role.
+- **The guard follows the token, not `priv_hash`.** Passing the `priv_hash` of the real
+  teacher of that exact group (П.Далайжаргал/530644, Д.Тэмүүжин/530647, Б.Сувдаа/530727)
+  produced byte-identical "own group" errors — `priv_hash` is decorative on the write side
+  exactly as it is on the read side (QR-19). The principal comes from the Bearer alone.
+- Mapped all 13 teacher write routes; each has a matching `зөвхөн өөрийн бүлгийн …`
+  guard (the rest fail on generic internal errors). **No state was changed** — every probe
+  used an inert `[]`/unbindable body and the server refused with the permission message.
+- Re-checked the student QR controller under **POST** (not just GET): `qrAttendance`,
+  `buildings`, `Attendance`, `Assignment` → **404** on stud-api, support2/3 `api/stud`,
+  and teach-sisi. Combined with QR-29 (mint null in-window), **both ends of the QR chain
+  are absent at once**.
+
+**Answer:** no. A student cannot register their own attendance through the teacher route
+(needs a token that owns the group) and cannot use the QR route (not deployed, and the
+mint is off). The one path that would work without a teacher token is the QR scan-write,
+purely because it credits the *posting* student's own identity — so the sentinel stays
+armed on it.
