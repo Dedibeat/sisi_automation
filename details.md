@@ -1172,3 +1172,11 @@ Negative results that matter (details in `findings_apk.md` QR-27):
   common acids through `getStudentJournal` — none is a student. The pivot is
   reusable though: any UUID found in the corpus resolves to a student identity
   in ≤18 requests.
+
+### Session 25 addendum 4 — the oid oracle needs no credential at all
+`getOroltHandler.ashx?gid=530644` and `irtsHandler.ashx?gid=530644` return the live
+2026 lesson→`oid` map with **no cookie and no Bearer** — they are flatly
+unauthenticated, not `sessionid`-gated. The cookie only matters for the legacy
+**pages** (`eJournal.html`, `report.aspx`, `modules/**`). `studentNameHandler`
+without a cookie → null-ref (it needs `gid`), and it returns an empty record with
+one. So: page access = cookie, page role check = absent, handler access = none.

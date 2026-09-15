@@ -681,8 +681,8 @@ Net effect: the server filesystem layout, the source of a page, the DB's stored
 procedure inventory + parameter names, and internal stack frames are disclosed
 to any authenticated student. This is a map of the backend.
 
-### QR-23 · `getOroltHandler` / `irtsHandler` — hash-free live lesson→oid oracle (MEDIUM)
-With only the `sessionid` cookie:
+### QR-23 · `getOroltHandler` / `irtsHandler` — **unauthenticated** live lesson→oid oracle (MEDIUM)
+**No cookie, no Bearer — fully open.** Verified without either credential:
 
 ```
 GET /sisi_v4/static/handler/e_Journal/getOroltHandler.ashx?gid=530644
@@ -693,9 +693,10 @@ GET /sisi_v4/static/handler/e_Journal/irtsHandler.ashx?gid=530644
 
 `gid` here is the **journal `groupId`** (530644 = ICSI212 lecture, 530727 = ICSI265)
 and **`PID`/`ID` is exactly the attendance `oid`** the teacher journal returns
-(6138178 …). No `priv_hash`, no teacher token, no role check. Same handler with
-the *other* gid space (e.g. 35635) returns the **2013** archive — the entry table
-holds both generations, so the gid space selects the era.
+(6138178 …). No `priv_hash`, no teacher token, no role check, **no credentials of
+any kind**. Same handler with the *other* gid space (e.g. 35635) returns the
+**2013** archive — the entry table holds both generations, so the gid space
+selects the era.
 
 Consequence: `oid` is proven to be the legacy lesson-entry id, pre-created for
 every scheduled lesson — closing the last ambiguity in `oid_hunt.md` (it was
