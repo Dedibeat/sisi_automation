@@ -639,6 +639,14 @@ check** — a *student* sessionid renders the *teacher* journal UI. The session
 model is also IP-bound (`p.getUserUnit(sessionid, Request.UserHostAddress)`),
 which is why it survives only from this host.
 
+**Boundary of the cookie.** The same value does **not** satisfy `phost.num.edu.mn`'s
+`session` parameter: `GET phost.num.edu.mn/sdp/AccessFileUrl?session=<same value>&transcriptId=<n>`
+returns `400 "Та системд нэвтэрнэ үү."` with a fresh `/Me` value, the stored one,
+and with the cookie attached — and `401 "No bearer token provided."` without a
+Bearer. So `phost` wants a Bearer **and** a session the IDP does not issue; the
+transcript/attachment `AccessFileUrl` family stays closed. The cookie's reach is
+the `sisi.num.edu.mn` legacy host only.
+
 Impact: the legacy surface is a second, parallel application with its own
 auth path, its own DB objects, and no observable role enforcement on the pages
 reached. Any authenticated student gets the teacher grading UI.
@@ -775,3 +783,43 @@ enumerable index from human id → pubHash.
 Also observed: `modules/news/addNewsTeacher.html` (38 334 B) and
 `modules/teacher/eJournal/eJournal.html` both render under a student sessionid —
 the teacher authoring surfaces are not role-checked on the pages reached.
+
+### QR-27 · Negative results worth keeping (2026-09-15)
+Recorded so they are not re-probed. All live, all with a **student** Bearer:
+
+- **Redis dispatcher is token-bound.** `POST support3.num.edu.mn/cache/cacheget`
+  with `catid ∈ {redis-get-student-account | -balance | -confirmed-course | -news |
+  -plan | -selected-course | -selection-management | -course-fee | -course-schedule |
+  -student-info}` and `data.sih` = own / teacher privHash / zero-UUID: data
+  **only** for own `sih`; foreign keys return `{"errorCode":-1,"errorDesc":"empty"}`.
+  No IDOR. (The own-account read does expose **financial PII**: `accountIBAN`
+  `MN100015008125102476`, `accountNr`, plus the full payment ledger.)
+- **catid whitelist is closed.** 72 fuzzed catid names (`redis-get-students`,
+  `redis-get-group-students`, `redis-get-emp-info`, …) → all `"empty category"`.
+  The whitelist is exactly the names the bundles use.
+- **`journal/getGroupAttendance?acid&groupid&oid`** → `null` for every real
+  `(acid, groupId, oid)` triple of the caller's own courses. Not a permission
+  error — the rows do not exist: `getStudentJournal` returns per-lesson
+  `{oid, odate, ovalue, studentAttendanceId}` where **`ovalue` is the lesson
+  ordinal (1,2,3…)**, not an attendance mark, and no endpoint exposes a status
+  field. Nothing has been recorded in the attendance table this term.
+- **Foreign-hash teacher reads: exactly two.** Re-ran 16 teacher routes with a
+  teacher privHash plus their real extra params (`getTeacherCourses?yr&sem`,
+  `getTeacherCurrentCourses`, `getJGroups?acid`, `notif/getNotif`,
+  `tdp/registeredEvent|plan|performance|unitPlanActivities|eligibleRegisteredEvent`,
+  `sdp/list|current`, `getTeacherNews`, `getNewsHistory`, `getExamSchedules`,
+  `getCourseWithTask`). Only `top/getSchedules` and `top/getEmpDetail` answered;
+  the rest were `[]` or `500`. `getCourseWithTask` returned its full 29 546-byte
+  global registry regardless of hash (already QR-15).
+- **`journal/getGroupStudents|getGroupTeams|getGroupTasks|getGroupOrolts|
+  getGroupO1score|getGroupO1scoreFill|getGroupCombinedScore|getAttendanceConfig`**
+  → empty/500 for `groupId` / `groupid` / `groupID`, own and teacher hash —
+  re-confirming the roster is token-bound (QR-10). The teacher UI only ever
+  renders student rows from `getGroupStudents`, and it is empty for a student
+  token, so the client has no fallback list to leak either.
+- **Legacy module fuzz.** 91 module dir names → only 7 exist
+  (`teacher|student|sa|reports|news|schedule|question`, listing-denied); 44 `sa/`
+  page names → 0 files.
+- **News authors are not students.** All 7 distinct `author` UUIDs from
+  `redis-get-student-news` were tested against 18 common acids through
+  `getStudentJournal`; none returned a journal (own hash sanity-checked OK).

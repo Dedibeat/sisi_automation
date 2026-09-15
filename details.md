@@ -1135,3 +1135,26 @@ The student `priv_hash` source remains the one unmet input on the new API.
   2 262 B placeholder. Key is the pubHash — identity-keyed but not enumerable.
 - Fuzzing 91 legacy module dirs + 44 `sa/` page names found only the 7 known
   module dirs and no admin page files.
+
+### Session 25 addendum 2 — closing the sweeps
+Negative results that matter (details in `findings_apk.md` QR-27):
+- **Redis dispatcher is token-bound** (10 catids × own/teacher/zero sih → data
+  only for own) and its **catid whitelist is closed** (72 fuzzed names → all
+  "empty category"). The own-account read does hand back financial PII
+  (`accountIBAN`, `accountNr`, payment ledger).
+- **`getGroupAttendance?acid&groupid&oid` → `null`** on every real triple of the
+  caller's own courses — and `getStudentJournal` proves why: the per-lesson
+  `ovalue` is the **lesson ordinal (1,2,3…)**, not an attendance mark, and no
+  endpoint exposes a status. The attendance table has no rows this term.
+- **Only TWO teacher routes answer to a foreign `priv_hash`**: `top/getSchedules`
+  and `top/getEmpDetail`. 14 others (incl. all `tdp/*`, `sdp/*`, `getTeacherCourses`
+  with its real `yr/sem`) return `[]` or 500.
+- **Roster endpoints** (`getGroupStudents|Teams|Tasks|Orolts|O1score|
+  O1scoreFill|CombinedScore`) are empty/500 across both groupid spaces and both
+  hashes.
+- The legacy **`sessionid` cookie does NOT reach `phost.num.edu.mn`** — its
+  `session` param rejects it (400/401); `sdp/AccessFileUrl?transcriptId=` stays
+  closed. Cookie reach = the `sisi.num.edu.mn` legacy host only.
+- 91 legacy module dirs → only the 7 known; 44 `sa/` page names → none.
+- All 7 `redis-get-student-news` authors probed against 18 acids → none is a
+  student.
