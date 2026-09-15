@@ -40,3 +40,4 @@ notefile_extent_hits.jsonl
 notefile_extent_state.json
 note_file_state*.json
 note_file_hits*.jsonl
+notefile_sample.json
