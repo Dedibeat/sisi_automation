@@ -896,3 +896,73 @@ every host, the QR attendance feature is off for this term.
 The probe stays armed through the rest of the window and the term: if the
 feature is redeployed mid-term the first non-null body is written to
 `qr_payload_<acid>_<gid>_<oid>.json` and logged loudly.
+
+### QR-30 · The teacher write surface has no role gate — but the write scope is TOKEN-derived (2026-09-15, live)
+Answering the standing question *"can a student register their own attendance when the
+teacher is taking it?"* — no, and now the exact wall is known. **No state was changed:
+every probe below used an inert body and the server refused before writing.**
+
+**Technique — the zero-write authz oracle.** In ASP.NET Web API the pipeline is
+`authentication filters → authorization filters → action selection → model binding
+→ formatter selection (415) → action`. So a request whose `Content-Type` no formatter
+can read (`text/plain`) returns **415 only if the authorization layer let it through**;
+a gated route answers **401 first**. This distinguishes "route gated" from "route
+reachable" without sending a body the action can execute on.
+
+**Result on `POST /api/journal/setAttendance`** (`params: priv_hash, acid, groupid, oid`):
+
+| request | result | reading |
+|---|---|---|
+| `text/plain` + valid **student** Bearer | `415 The request entity's media type 'text/plain' is not supported` | route exists, **authz passed** — no role check |
+| `text/plain`, no `Authorization` | `401 Authorization has been denied for this request.` | authentication is enforced |
+| `text/plain`, garbage / zero Bearer | `401` | authentication is enforced |
+| `application/json`, inert body | `200 {"status":0,"message":"Та зөвхөн өөрийн бүлгийн ирцийг бүртгэх боломжтой."}` | **in-action scope check**: "you may only record attendance **for your own group**" |
+| `GET` | `405` | POST-only action |
+
+So the write route is **not role-gated** — a student token clears authentication *and*
+authorization and reaches the action body. What stops it is a scope guard inside the
+action, phrased as ownership of a **group**, not as a teacher role.
+
+**The guard follows the token, not `priv_hash`.** Repeating with the `priv_hash` of the
+**real teacher of that exact group** produced the identical message:
+
+| teacher passed as `priv_hash` | own hash | teacher hash | zero-UUID |
+|---|---|---|---|
+| П.Далайжаргал · acid 181946 · gid 530644 | own-group error | **own-group error** | own-group error |
+| Д.Тэмүүжин · acid 181946 · gid 530647 | own-group error | **own-group error** | own-group error |
+| Б.Сувдаа · acid 181953 · gid 530727 | own-group error | **own-group error** | own-group error |
+
+Identical bytes across all three cases → `priv_hash` is decorative on the write side too
+(same as QR-19 on the read side), and the principal is derived from the Bearer alone.
+A student token owns no group in the teacher-journal sense (`getJGroups`,
+`getTeacherCurrentCourses`, `getTeacherCourses` all `[]` for it), so **every one of
+these writes is unreachable** without a teacher-scoped token.
+
+**Full write-route map** (all with a student Bearer, all inert `[]` bodies, all HTTP 200):
+
+| route | guard message |
+|---|---|
+| `journal/setAttendance` | Та зөвхөн **өөрийн бүлгийн ирц**ийг бүртгэх боломжтой |
+| `journal/setO1Score` | …зөвхөн өөрийн бүлгийн **явцын үнэлгээ**г хадгалах… |
+| `journal/setCombinedScore` | …зөвхөн өөрийн бүлгийн **явцын үнэлгээ**г хадгалах… |
+| `journal/setScoreJGroupTask` | …зөвхөн өөрийн бүлгийн **даалгаврын оноо**г хадгалах… |
+| `journal/createJGroupTask` | …зөвхөн өөрийн бүлэгт **даалгавар шинээр үүсгэх**… |
+| `journal/updateJGroupTask` | …зөвхөн өөрийн бүлгийн **даалгавар**ыг засах… |
+| `journal/setAttendanceConfig` | …зөвхөн өөрийн бүлгийн **ирцийн тохиргоо**г өөрчлөх… |
+| `journal/setAssessmentPartition`, `journal/sendTask` | generic internal error |
+| `main/sendNewsMakeUp`, `main/sendNews` | generic internal error |
+| `tdp/addPlanActivity`, `tdp/changePlanActivity` | generic internal error |
+
+A uniform design, one guard name per route, all keyed on the caller's group ownership.
+Flagged as a **latent privilege boundary**: the day any token carries teacher scope for
+a group, every write above opens with no further obstacle — the check is not a role, it
+is group ownership, and it is the *only* thing standing there.
+
+**Consequence for the QR endgame.** The student scan-write controller
+(`journal/qrAttendance`, `journal/buildings`, `journal/Attendance`) still returns **404**
+on `stud-api`, `support2/3/api/stud`, and `teach-sisi/api` under **POST** (re-checked,
+not just GET), so there is no endpoint to redeem a QR at — and `generateQRdata` mints
+`null` in-window (QR-29), so no QR exists to redeem. Both ends of the chain are absent
+simultaneously. The QR write, unlike `setAttendance`, credits the *posting* student's own
+identity — which is exactly the scenario in question — so if the controller is ever
+redeployed it is the one path that needs no teacher token. The sentinel keeps watching.
