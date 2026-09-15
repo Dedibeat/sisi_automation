@@ -1068,3 +1068,57 @@ session-gated.
 API (cross-student PII + attendance journal by priv_hash, with a student token),
 plus a hard correction on the QR endgame (feature disabled, not data-gated).
 The priv_hash source is still the wall; everything behind it is now readable.
+
+### Session 25 — the legacy `sessionid` cookie: sisi_v4 opens (2026-09-15)
+**Trigger:** `teach_app.js` reads a `sessionid` out of IDP `/Me` and posts to
+`/oauth2/renewToken/renewToken`. That pointed at a second auth path.
+
+1. **IDP `/Me` hands out a `sessionid`** alongside the usual claims —
+   `{"Type":"sessionid","Value":"<uuid>"}`, plus `pid`, `unit`, `nummail`,
+   `cardnr`, `pub_hash`, `gid`, `aud`. It changes per call.
+2. **That value as a cookie is the entire lock on `sisi.num.edu.mn/sisi_v4/**`.**
+   `Cookie: sessionid=<uuid>` turned 403/404 everywhere into live pages:
+   `modules/teacher/eJournal/eJournal.html` → 200, 75 930 B (the **teacher**
+   grading UI, rendered for a **student** sessionid); `irts.html` → 200;
+   `modules/reports/report.aspx?q=/sisiSSRS/…` → 200, 188 KB; the
+   `static/handler/e_Journal/*.ashx` family → live 2026 data. The legacy pages
+   read the principal from `Request.Cookies["sessionid"]` and do **no role check**
+   on the routes probed. **Session 6's "legacy surface is an empty shell"
+   conclusion was a missing-cookie artifact.**
+3. **Verbose errors everywhere** (`customErrors=Off`): `report.aspx` leaks
+   `Source File: e:\SISi web host\sisi_v4\Modules\reports\report.aspx.cs` with
+   lines 19–23 verbatim; `Handler3.ashx` returns **HTTP 200** with a raw
+   `SqlClient.SqlException` stack trace + `ClientConnectionId`;
+   `studentNameHandler.ashx` → `usp_get_students_byGroup(@grid)`,
+   `comboHandler.ashx` → `usp_startCombo`, `updateNameHandler.ashx` →
+   `usp_update_name_group_teams`, `sisiandedx/student` → `sp_edx_getstudents`.
+   The DB's SP inventory and the server's file layout are readable.
+4. **`getOroltHandler.ashx?gid=` / `irtsHandler.ashx?gid=` = hash-free live
+   oid oracle.** `gid` is the **journal `groupId`** (530644 = ICSI212 lec) and
+   `PID`/`ID` is **exactly the attendance `oid`** the teacher journal returns
+   (6138178 …). So `oid` = the legacy lesson-entry id, **pre-created for every
+   scheduled lesson** — the "oid is created when attendance happens" model is
+   dead, and `oid_hunt.md`'s premise is fully retired.
+   The legacy **roster** path is dead in the other direction: the one live SP
+   (`usp_get_students_byGroup`) returns an empty `SID="0"` record for 149 sampled
+   catalog gids and every sched/hid/acid gid tried, and the group feed
+   (`comboHandler`, which would emit `gid/fn/val/ct` incl. student counts) 500s
+   on the dropped `usp_startCombo`.
+5. **`top/getSchedules?priv_hash=<teacher>` answers to a foreign hash** →
+   the teacher's full 2026 teaching load (course, hid, weekday, time, room,
+   `chosenStudCount`/`numStudent`). New `priv_hash`-keyed teacher read, second to
+   `top/getEmpDetail`. A 712-probe read-only sweep of all 89 teacher read routes
+   (from `teach_app.js`) found only these two answer to a foreign hash.
+6. **`/menu/lists`** (student Bearer) → the teacher menu tree, which names four
+   previously-unknown sub-apps: `sisiandedx` (Цахим хичээл, `/home` 200 **no
+   auth**, 84 KB), `sipcard/call/teacherloader`, `hotspot_sisi/teacher`,
+   `app/EmpMail/`. Their student-facing twins are either 404 or dead SPs.
+7. **Latent write exposure** (flagged, **not executed**): `saveHandler.ashx`
+   (attendance save) and `updateNameHandler.ashx` (`usp_update_name_group_teams`)
+   are reachable from the same cookie, with no CSRF token in the URL.
+
+**Status:** the legacy subsystem was never actually closed — it just wanted a
+cookie. This restores a large read surface (teacher UI, SSRS viewer, e-journal
+handlers) and adds a hash-free oid oracle, a foreign-`priv_hash` teacher read,
+a full SP-name disclosure set, and four new sub-applications to enumerate.
+The student `priv_hash` source remains the one unmet input on the new API.

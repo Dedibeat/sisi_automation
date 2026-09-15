@@ -606,3 +606,140 @@ session id issued at term start.
 **Consequence for the chain:** with both the mint (null) and the write (404)
 disabled, no attendance-forgery path exists this term regardless of oids. The
 watch grid stays armed for a mid-term redeploy flip.
+
+---
+## 🔴 Legacy `sisi_v4` — the `sessionid` cookie is the whole lock (2026-09-15, live, read-only)
+
+Trigger: `teach_app.js` calls `/oauth2/renewToken/renewToken` and reads a `sessionid`
+out of IDP `/Me`. The new API opens files with a Bearer, but the **legacy**
+subsystem authenticates differently — so I went back to `sisi.num.edu.mn/sisi_v4/**`,
+which had been written off as "403/404 everywhere".
+
+### QR-21 · `sessionid` cookie unlocks the ENTIRE legacy sisi_v4 subsystem (HIGH)
+`GET https://auth.num.edu.mn/resource/Me` (any valid Bearer) returns, among the
+`{Type,Value}` pairs, **`{"Type":"sessionid","Value":"<uuid>"}`** (plus `pid`,
+`unit`, `nummail`, `cardnr`, `pub_hash`). Sending that value as a **cookie**:
+
+```
+Cookie: sessionid=<uuid-from-/Me>
+```
+
+turns the legacy host from a wall of 403/404 into a live application:
+
+| path | without cookie | with cookie |
+|---|---|---|
+| `/sisi_v4/modules/teacher/eJournal/eJournal.html` | 404 | **200, 75 930 B** (teacher grading UI) |
+| `/sisi_v4/modules/teacher/eJournal/irts.html` | 404 | **200, 9 019 B** (per-lesson attendance page) |
+| `/sisi_v4/modules/reports/report.aspx?q=/sisiSSRS/…` | 500 | **200, 188 009 B** (ReportViewer shell) |
+| `/sisi_v4/static/handler/e_Journal/*.ashx` | 2013 archive / empty | **live 2026 data** (QR-23) |
+
+The legacy code reads the principal from **`Request.Cookies["sessionid"]`**
+(see QR-22 for the verbatim source line) and the pages probed perform **no role
+check** — a *student* sessionid renders the *teacher* journal UI. The session
+model is also IP-bound (`p.getUserUnit(sessionid, Request.UserHostAddress)`),
+which is why it survives only from this host.
+
+Impact: the legacy surface is a second, parallel application with its own
+auth path, its own DB objects, and no observable role enforcement on the pages
+reached. Any authenticated student gets the teacher grading UI.
+
+### QR-22 · Verbose .NET error pages — source files, code, stack traces, SP names (MEDIUM)
+Every legacy error handler is in debug/`customErrors=Off` mode. Examples:
+
+- `report.aspx` (no `q`) → `System.NullReferenceException` **plus the source**:
+  > `Source File: e:\SISi web host\sisi_v4\Modules\reports\report.aspx.cs  Line: 21`
+  > `Line 20: pub p = new pub();`
+  > `Line 21: lblUnit.Text = p.getUserUnit(Request.Cookies["sessionid"].Value, Request.UserHostAddress).ToString();`
+  > `Line 22: lbluser.Text = p.getUseruserid(...);`
+  > `Line 23: DataTable dt = this.GetData(0);`
+- `Handler3.ashx?tuluw=0&gid=530644&oid=6138178` → **HTTP 200** with a raw
+  `System.Data.SqlClient.SqlException (0x80131904)` stack trace ending
+  `at Handler3.ProcessRequest(HttpContext context)`, plus `ClientConnectionId`
+  and `Error Number:281`. Also leaks `ExecuteXmlReader()` and the full SqlClient
+  internal frame chain.
+- Stored-procedure + parameter disclosure (title line of the error page):
+
+| endpoint | disclosed object |
+|---|---|
+| `studentNameHandler.ashx` | `usp_get_students_byGroup` (param `@grid`) |
+| `comboHandler.ashx` | `usp_startCombo` |
+| `updateNameHandler.ashx` | `usp_update_name_group_teams` |
+| `/sisiandedx/student?id=` | `sp_edx_getstudents` |
+| `hotspot_sisi/teacher` | "Sequence contains no elements" |
+| `/sisiandedx/student` (no id) | "parameters dictionary contains a null entry for parameter 'id'" |
+| `studentNameHandler.ashx?gid=10010100407` | "Value was either too large or too small for an Int32." |
+
+Net effect: the server filesystem layout, the source of a page, the DB's stored
+procedure inventory + parameter names, and internal stack frames are disclosed
+to any authenticated student. This is a map of the backend.
+
+### QR-23 · `getOroltHandler` / `irtsHandler` — hash-free live lesson→oid oracle (MEDIUM)
+With only the `sessionid` cookie:
+
+```
+GET /sisi_v4/static/handler/e_Journal/getOroltHandler.ashx?gid=530644
+ -> <oroltDat OD="2026.9.4" PID="6138178"/><oroltDat OD="2026.9.11" PID="6138179"/>…
+GET /sisi_v4/static/handler/e_Journal/irtsHandler.ashx?gid=530644
+ -> <orolt oroltDate="2026.9.4" ID="6138178"/>…
+```
+
+`gid` here is the **journal `groupId`** (530644 = ICSI212 lecture, 530727 = ICSI265)
+and **`PID`/`ID` is exactly the attendance `oid`** the teacher journal returns
+(6138178 …). No `priv_hash`, no teacher token, no role check. Same handler with
+the *other* gid space (e.g. 35635) returns the **2013** archive — the entry table
+holds both generations, so the gid space selects the era.
+
+Consequence: `oid` is proven to be the legacy lesson-entry id, pre-created for
+every scheduled lesson — closing the last ambiguity in `oid_hunt.md` (it was
+never "created at attendance time").
+
+Dead ends found while mapping this: `studentNameHandler.ashx?gid=` calls the
+**live** SP `usp_get_students_byGroup(@grid)` but returns a single empty
+`SID="0"` record for all 149 catalog gids sampled and every sched/hid/acid gid
+tried — the legacy student table is keyed on a grid space that no longer
+resolves. `comboHandler.ashx` (the group-list feed: `gid / fn / val / ct`
+= group, name, type, **student count**) always 500s — `usp_startCombo` was
+dropped in the migration. So the legacy roster path is dead even though its
+read handlers are alive.
+
+### QR-24 · Legacy write handlers reachable with a student sessionid (flagged, NOT executed)
+`eJournal.html` also references `.../e_Journal/saveHandler.ashx` (attendance save),
+and `updateNameHandler.ashx` resolves to the UPDATE SP
+`usp_update_name_group_teams`. No CSRF token is visible in the handler URLs, and
+they are reachable with the same cookie that renders the teacher UI. Recorded as
+a latent write exposure; **not exercised** (irreversible).
+
+### QR-25 · `top/getSchedules?priv_hash=<teacher>` — cross-identity teacher timetable (MEDIUM)
+`GET teach-sisi.num.edu.mn/api/top/getSchedules?priv_hash=<teacher priv_hash>`
+with an ordinary **student** Bearer → `200`, the teacher's whole teaching load:
+
+```json
+[{"courseId":36668,"courseName":"Алгоритмын шинжилгээ зохиомж 1","courseIndex":"ICSI253",
+  "courseCredit":3.0,"hid":221291,"weekDay":4,"weekName":"Пүрэв","durWeek":16,
+  "durTime":2,"firstDate":"2026-09-03T07:40:00","timeId":1,"time":"07:40-09:10",
+  "schedType":1,"schedTypeName":"1 долоо хоног тутам","compId":1,"compName":"Лекц",
+  "chosenStudCount":82,"numStudent":83, …}]
+```
+
+With the caller's own hash the same call returns empty — the route is resolved
+from `priv_hash`, not from the token. So any student can read any teacher's
+timetable and per-session enrolment counts. Pairs with **QR-9**
+(`top/getEmpDetail` → teacher PII) as the second `priv_hash`-keyed teacher read.
+
+A full read-only sweep of the teacher app's own endpoint list
+(`teacher_api_sweep.py`, 89 read routes × 8 param sets = 712 probes, extracted
+from `teach_app.js`) returned **169 data-bearing responses across 27 endpoints**;
+`/top/getSchedules` and `/top/getEmpDetail` are the only two that answer to a
+**foreign** `priv_hash`, everything else was constant regardless of param set.
+
+### New sub-applications found via `/menu/lists` (structure = `{name,path,iframePath}`)
+| app | path | state |
+|---|---|---|
+| Цахим хичээл (e-learning) | `sisi.num.edu.mn/sisiandedx/` | `/home` **200, 84 KB, no auth** (New Relic `NREUM` script exposed); `/teacher` → 302 `nopermission`; `/student?id=` → dead SP `sp_edx_getstudents` |
+| Дотуур утас (SIP) | `sisi.num.edu.mn/sipcard/call/teacherloader` | 200, 2 464 B (no auth) |
+| Утасгүй сүлжээ (hotspot) | `sisi.num.edu.mn/hotspot_sisi/teacher` | 500 "Sequence contains no elements" |
+| Microsoft 365 / mail | `teach-sisi.num.edu.mn/app/EmpMail/` | 200, 2 795 B |
+| Teams холболт | `teach-sisi.num.edu.mn/app/teamslink/Home/CourseLinkloader` | 500 (ASP.NET MVC app, own bundle) |
+
+`/menu/lists` itself answers to a **student** Bearer and returns the teacher
+menu tree — the full route map of the teacher application.
