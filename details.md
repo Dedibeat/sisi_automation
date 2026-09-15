@@ -1122,3 +1122,16 @@ cookie. This restores a large read surface (teacher UI, SSRS viewer, e-journal
 handlers) and adds a hash-free oid oracle, a foreign-`priv_hash` teacher read,
 a full SP-name disclosure set, and four new sub-applications to enumerate.
 The student `priv_hash` source remains the one unmet input on the new API.
+
+### Session 25 addendum — QR-25 generalises, QR-26 photo endpoint
+- **QR-25 confirmed across the staff corpus:** `top/getSchedules?priv_hash=<teacher>`
+  with a student Bearer returns 6 / 7 / 9 sessions for the three sampled teacher
+  hashes (ICSI253, ICSI440, ICSI253) and `500` for a random UUID. With
+  `searchEmps` (1 772 hashes) → `getEmpDetail` (teacher PII) → `getSchedules`
+  (timetable + class headcounts), the teacher side is fully readable from one
+  student token.
+- **QR-26:** `modules/student/getstpic.ashx?id=<pubHash>` returns the real student
+  photo (2 568 B) with **no auth at all**; numeric sid / cardNr / priv_hash →
+  2 262 B placeholder. Key is the pubHash — identity-keyed but not enumerable.
+- Fuzzing 91 legacy module dirs + 44 `sa/` page names found only the 7 known
+  module dirs and no admin page files.

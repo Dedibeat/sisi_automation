@@ -726,6 +726,21 @@ from `priv_hash`, not from the token. So any student can read any teacher's
 timetable and per-session enrolment counts. Pairs with **QR-9**
 (`top/getEmpDetail` → teacher PII) as the second `priv_hash`-keyed teacher read.
 
+**Generalises across the whole staff corpus.** Replayed with three harvested
+hashes under the same student token:
+
+| `priv_hash` | sessions returned | first course |
+|---|---|---|
+| `3298d26a-…` (П.Далайжаргал) | 6 | ICSI253 |
+| `63124777-…` (Б.Сувдаа) | 7 | ICSI440 |
+| `96e5de5c-…` (Д.Тэмүүжин) | 9 | ICSI253 |
+| random v4 UUID | `500` | — (validity oracle) |
+
+Since `searchEmps` mass-leaks 1 772 staff hashes and `getEmpDetail` converts each
+hash into that teacher's PII, the full chain is **hash → teacher PII (QR-9) +
+teacher timetable + class headcounts (QR-25)** — no credential of any kind beyond
+one student token.
+
 A full read-only sweep of the teacher app's own endpoint list
 (`teacher_api_sweep.py`, 89 read routes × 8 param sets = 712 probes, extracted
 from `teach_app.js`) returned **169 data-bearing responses across 27 endpoints**;
@@ -742,4 +757,21 @@ from `teach_app.js`) returned **169 data-bearing responses across 27 endpoints**
 | Teams холболт | `teach-sisi.num.edu.mn/app/teamslink/Home/CourseLinkloader` | 500 (ASP.NET MVC app, own bundle) |
 
 `/menu/lists` itself answers to a **student** Bearer and returns the teacher
-menu tree — the full route map of the teacher application.
+menu tree — the full route map of the teacher application. Fuzzing 91 module
+directory names and 44 `sa/` page names against the legacy host returned only
+the 7 known module dirs (`teacher`, `student`, `sa`, `reports`, `news`,
+`schedule`, `question`) and no `sa/` page files — the admin module is a
+listing-denied directory with no guessable entry point.
+
+### QR-26 · `modules/student/getstpic.ashx?id=<pubHash>` — real student photo, NO auth (LOW-MEDIUM)
+`GET sisi.num.edu.mn/sisi_v4/modules/student/getstpic.ashx?id=<pubHash>` returns
+the student's actual photograph (`image`, 2 568 B for the probed account) with
+**no cookie and no Bearer** — the same call with a numeric sid / cardNr / priv_hash
+returns a 2 262 B placeholder instead, so the key is the **pubHash** (a v4 UUID,
+not enumerable). Confirms the legacy picture pipeline and adds one more
+identity-keyed, unauthenticated PII read; the missing input is still an
+enumerable index from human id → pubHash.
+
+Also observed: `modules/news/addNewsTeacher.html` (38 334 B) and
+`modules/teacher/eJournal/eJournal.html` both render under a student sessionid —
+the teacher authoring surfaces are not role-checked on the pages reached.
