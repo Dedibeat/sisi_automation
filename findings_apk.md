@@ -512,3 +512,30 @@ the attendance-forgery research chain. Root cause: dispatcher catids are
 unauthenticated-by-design beyond any-bearer; courseid space is sparse/sequential
 and schedules carry no ownership filter. Remediation: bind cache dispatcher
 to the caller's enrollment; require role check for schedule reads.
+
+### QR-18 · journal/getGroupOrolts & getGroupAttendance — hash-agnostic attendance read (2026-09-07, live)
+Both endpoints are keyed **only** by `(acid, groupid)`; the caller's role and
+the `priv_hash` argument are **not** enforced. Verified live with a
+student Bearer: a **random UUID** as `priv_hash` returns byte-identical results
+to the course's real teacher hash and to the caller's own hash.
+
+- `GET /journal/getGroupOrolts?priv_hash=<ANY|random-uuid>&acid=<acid>&groupid=<gid>`
+- `GET /journal/getGroupAttendance?priv_hash=<ANY>&acid=<acid>&groupid=<gid>`
+
+Behaviour: invalid `(acid,groupid)` → `500 {"Message":"An error has occurred."}`;
+valid pair with no attendance yet → `200 []` / `200 null`; valid pair with
+recorded attendance → the group's **orolt rows, including each lesson's `oid`**
+(the attendance-session id used to mint that lesson's QR code).
+
+Impact when term data exists: any authenticated student can read **any** group's
+attendance records university-wide — and because `journal/generateQRdata` is
+likewise hash-agnostic, an observed `oid` lets any bearer mint that lesson's QR.
+The oid-read → QR-mint pair is a complete hash-free chain once attendance data
+is present. Root cause: these reads resolve the group from `(acid, groupid)` and
+never bind the result to the token's identity or the `priv_hash` argument.
+Remediation: enforce caller↔course/group membership; treat `priv_hash` as
+identity, not as an ignored query parameter.
+
+Related: **QR-17** (full 2026/1 timetable + acid/gid catalog via the Redis
+dispatcher), `oid_hunt.md` (playbook). Companion asymmetry: the student
+scan-write controller (`qrAttendance`) is 404 on every reachable host this term.

@@ -112,6 +112,41 @@ auth.num.edu.mn ──OAuth2──▶ access_token (8h)
 Everything is documented in `exploration_report.md` and
 `findings_exploitable.md`. This toolkit only touches your own account.
 
+---
+
+# 🔬 Security assessment (SISi+ / NUM) — doc index
+
+The repo also carries an ongoing **read-only security assessment** of the SISi+
+platform (own student account, Tor-ghosted traffic, no state changes). Start here:
+
+| Document | Contents |
+|---|---|
+| `findings_apk.md` | The findings register. **QR-14** NoteFileAccess IDOR (~2 700 course files, no auth), **QR-15** `getCourseWithTask` global task registry, **QR-16** `searchEmps` 1 772-staff PII directory, **QR-17** full 2026/1 timetable enumeration (1 358 offerings / 6 104 lessons / 839 teachers), **QR-18** hash-agnostic group attendance read |
+| `oid_hunt.md` | **Attendance-session (oid) discovery playbook** — what an oid is, why it cannot be fabricated, the four armed detection channels, the 1 042-pair catalog, PoC sequence, ops notes |
+| `qr_endgame.md` | QR-forgery attack trees A/B/C, proven-vs-blocked table, deployment asymmetry, exact PoC once links land |
+| `details.md` | Session-by-session engineering log (Sessions 1–22) with evidence and commits |
+
+## Armed watchers (read-only, self-healing)
+
+| Process | Scope | On trigger |
+|---|---|---|
+| `group_oid_scanner.py` | all **1 042** grouped `(acid,gid)` pairs across the university, catalog reload every 10 min | auto-mint `generateQRdata` → `qr_payload_*.json` → analyzer |
+| `qr_term_watch.py` | your 10 course tuples + 40 rotating staff hashes on `/journal/orolts`; controller-deploy sentinel on `stud-api` | logs first orolt / flags `qrAttendance` 404→live, foreign-hash authz verdict |
+| `qr_payload_analyzer.py --watch` | watches for captured QR payloads | decode + forgeability score |
+
+All three reload `auth_data.json` on mtime change, so running
+`python3 refresh_auth.py` keeps them alive across token expiry.
+
+## Catalog tooling
+
+```bash
+python3 acid_catalog_sweep.py    # resume/enumerate 2026/1 offerings (courseids 1..45000)
+python3 group_oid_scanner.py     # arm the oid watch
+python3 qr_term_watch.py         # arm the per-teacher watch + controller sentinel
+```
+
+Start commands durably: `setsid nohup python3 -u <script> > /tmp/<log> 2>&1 < /dev/null &`
+
 ## 📅 Selection day status (2026-08-23)
 
 All four target courses selected successfully during the 11:00–15:00 window

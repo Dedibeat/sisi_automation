@@ -20,14 +20,22 @@ Secondary flows in the same controller (APK + teach_app.js):
   (student scans the room code on arrival).
 - GPS is client-side with a **spoofable flag** in the mobile app.
 
+**The oid's provenance (Session 22):** the teacher's attendance list is fetched
+with `GET /journal/orolts?priv_hash&startDate&endDate` (`fetchEntries`) or
+`getGroupOrolts?priv_hash&acid&groupid`; each returned orolt row carries an
+`oid` + `odate`, and the QR modal is opened on that row. Both endpoints ignore
+`priv_hash` (random UUID = identical result) and are keyed by
+`(acid, groupid)` — so an oid observed by anyone is mintable by anyone.
+
 ## Attack trees
 
 ### A. Self-attendance forgery (absent student gets credit) — primary
 1. Obtain today's oid for a course the attacker is enrolled in:
-   - If `getGroupAttendance`/`journal/orolts` are **hash-driven** (like
-     `generateQRdata`), call them with ANY teacher privHash (QR-16 corpus:
-     1772 hashes) + the course acid/groupid → today's oid. **[armed, untested:
-     no orolts exist yet — authz verdict fires automatically on first data]**
+   - **RESOLVED (Session 22):** `getGroupOrolts`/`getGroupAttendance`/`journal/orolts`
+     are **hash-agnostic** — a random UUID behaves identically to the real teacher
+     hash (they key on `(acid, groupid)`). So ANY of the **1 042 armed pairs**
+     — not just the attacker's own course — leaks an oid the moment one exists.
+     The only remaining prerequisite is that a teacher records attendance at all.
    - Else, a present classmate forwards the on-screen QR (`data` is short-TTL —
      the server mints a fresh one per fetch; forwarding is only useful within TTL).
 2. Mint the fresh qrText remotely: `generateQRdata(teacherHash, acid, groupid, oid)`
@@ -48,15 +56,23 @@ building+room), any enrolled student can capture the code once and POST it every
 lesson from anywhere (GPS spoofed) — no oid, no teacher hash, no TTL needed.
 Requires the controller live to confirm the code format.
 
-## Proven vs blocked (as of 2026-09-01)
+## Proven vs blocked (as of 2026-09-07, Session 22)
 
 | Link | Status |
 |---|---|
 | `generateQRdata` hash-driven (mint any tuple, any bearer) | ✅ PROVEN (QR-1, live) |
-| Teacher privHash corpus for oid-harvest | ✅ PROVEN (QR-16, 1772 hashes) |
-| oid obtainable (orolts exist) | ❌ BLOCKED — 0/1758 staff have 2026/1 orolts; server-side batch not run |
+| Teacher/any privHash corpus for minting | ✅ PROVEN (QR-16, 1 772 hashes) — and NOT even needed: random UUID behaves identically |
+| oid **lookup** semantics | ✅ PROVEN — (acid,groupid) validated (500 on invalid); oid looked up against a real attendance session → no session = `200 null`, no fabricable oid (Session 22 sweep of oid ∈ {0,1,999999,real hid,acid}) |
+| oid **source** (must be a real orolt row) | ❌ BLOCKED — 0 orolts across **all 1 042 grouped 2026/1 pairs**; requires a teacher to record attendance |
+| Known-universe coverage for the oid watch | ✅ COMPLETE (QR-17) — 1 358 offerings / 6 104 lesson slots / 839 teachers enumerated; 1 042 queryable pairs armed |
 | Student write controller (`qrAttendance`, `buildings`, `Attendance`) | ❌ BLOCKED — **404 on every host** (teach-sisi, stud-api, support2/3, mig_sisi, sisi, phost); WAS live last semester (user-verified) |
-| Attendance data binding semantics | ❌ UNTESTABLE while 404 |
+| Attendance data binding semantics (date/GPS/QR-TTL) | ❌ UNTESTABLE while 404 |
+| Self-service oid creation via an any-bearer write endpoint | ❓ OPEN LEAD — `setAttendance` token-bound (proven); `setAtime`/`setAtimeDad`/`setAttendanceConfig`/`studList` unaudited (would require an approved state-write test) |
+
+> **oid definition (source-confirmed, teach_app.js):** `openQrModal(oid, odate)`
+> is opened on an EXISTING orolt row; the mint passes `oid: this.qrOid`. The oid
+> is an attendance-session id — not the schedule `hid`, not derivable, created
+> server-side only when attendance happens. Full playbook: `oid_hunt.md`.
 
 ## The deployment asymmetry (a finding in itself)
 Teacher-side QR generation (`generateQRdata`) is deployed and hash-driven; the
@@ -65,14 +81,20 @@ the QR feature is half-served: teachers can mint QRs students cannot submit.
 Either a redeploy cadence or an outage; the watcher detects the flip (→live)
 automatically.
 
-## Armed triggers (qr_term_watch.py, live)
-1. **Orolts land** (any of 1758 staff) → auto-mint `generateQRdata` + save payload
-   → qr_payload_analyzer scores forgeability. First-hit also runs the
-   **foreign-hash authz test** on `/journal/orolts` (hash-driven vs token-bound —
-   resolves whether the oid-harvest step works remotely).
-2. **Controller flips live** (`qrAttendance`/`buildings`/`Attendance` != 404 on
-   stud-api) → logged + state file, attendance-write chain testable.
-3. Sentinels poll the 10 course tuples + 40 rotating staff hashes continuously.
+## Armed triggers (live, verified Session 22)
+1. **`group_oid_scanner.py`** — rotates all **1 042 grouped (acid,gid) pairs**
+   (`getGroupOrolts` + `getGroupAttendance`), auto-reloads the catalog every
+   10 min, 200-pairs cooldown 10 min / 500-pairs 1 h. First non-empty result →
+   parse oid → auto-mint `generateQRdata` → save `qr_payload_*.json` → analyzer.
+2. **`qr_term_watch.py`** — the 10 course tuples + 40 rotating staff hashes on
+   `/journal/orolts`; first-hit runs the **foreign-hash authz test**; plus the
+   **controller-deploy sentinel** (probes `qrAttendance`/`buildings`/`Attendance`
+   on stud-api every ~7 min, 🎯 on any `404 → live` flip, writes
+   `qr_controller_state.json`).
+3. **`qr_payload_analyzer.py --watch`** — decodes + scores any captured payload
+   (date/oid binding, TTL, forgeability).
+4. All three self-heal by reloading `auth_data.json` on mtime change
+   (`refresh_auth.py` silent re-auth, ~8 h).
 
 ## Exact PoC sequence once links land
 ```

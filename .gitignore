@@ -28,3 +28,11 @@ note_file_hits*.jsonl
 note_file_state*.json
 acid_catalog.jsonl
 acid_sweep_state.json
+# recon artifacts (2026/1 catalog + oid hunt) — sensitive target data
+grouped_pairs.json
+offering_index.json
+group_oid_hits.jsonl
+qr_payload_*.json
+qr_controller_state.json
+note_file_state*.json
+note_file_hits*.jsonl
