@@ -1,5 +1,17 @@
 # SISi+ QR-Forgery & Attendance Endgame — analysis (2026-09-01)
 
+> **STATUS UPDATE (2026-09-15, Sessions 23–24) — the chain is disabled, not data-gated.**
+> - **Real oids exist.** The teacher journal read `getStudentJournal?acid&studentId=<priv_hash>`
+>   returns per-lesson `oid`+`odate` for the whole term (week 1→16) for any student.
+> - **`generateQRdata` mints nothing for any of them** — `200 null` across every `priv_hash`,
+>   both groupid spaces, and an oid sweep on a valid pair. The mint is off server-side.
+> - **The write path stays 404** (`qrAttendance`/`buildings`/`Attendance` on every host).
+> - So the Session-22 premise ("the hunt is a watch for an oid") is superseded: it is a watch
+>   for the **feature to be redeployed**, exactly like the write controller.
+> - New nearby-hole: `getStudentJournal`/`getStudentDetail` are a **cross-student PII +
+>   attendance-journal IDOR** (student token, keyed on `studentId`, `priv_hash` ignored) —
+>   see `findings_apk.md` QR-19 and `sisi_student_read.py`.
+
 ## The QR architecture (source-confirmed, teach_app.js)
 
 **Model A — one rotating lesson-QR per class, student-scan write:**

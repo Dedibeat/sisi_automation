@@ -121,7 +121,7 @@ platform (own student account, Tor-ghosted traffic, no state changes). Start her
 
 | Document | Contents |
 |---|---|
-| `findings_apk.md` | The findings register. **QR-14** NoteFileAccess IDOR (~2 700 course files, no auth), **QR-15** `getCourseWithTask` global task registry, **QR-16** `searchEmps` 1 772-staff PII directory, **QR-17** full 2026/1 timetable enumeration (1 358 offerings / 6 104 lessons / 839 teachers), **QR-18** hash-agnostic group attendance read |
+| `findings_apk.md` | The findings register. **QR-14** NoteFileAccess IDOR (~2 700 course files, no auth), **QR-15** `getCourseWithTask` global task registry, **QR-16** `searchEmps` 1 772-staff PII directory, **QR-17** full 2026/1 timetable enumeration (1 358 offerings / 6 104 lessons / 839 teachers), **QR-18** hash-agnostic group attendance read, **QR-19** cross-student PII + journal IDOR (`getStudentJournal`/`getStudentDetail`), **QR-20** QR mint/write feature disabled (not oid-gated) |
 | `oid_hunt.md` | **Attendance-session (oid) discovery playbook** — what an oid is, why it cannot be fabricated, the four armed detection channels, the 1 042-pair catalog, PoC sequence, ops notes |
 | `qr_endgame.md` | QR-forgery attack trees A/B/C, proven-vs-blocked table, deployment asymmetry, exact PoC once links land |
 | `details.md` | Session-by-session engineering log (Sessions 1–22) with evidence and commits |

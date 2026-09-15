@@ -35,5 +35,8 @@ group_oid_hits.jsonl
 qr_payload_*.json
 qr_controller_state.json
 oid_lesson_probe.jsonl
+student_read_evidence.json
+notefile_extent_hits.jsonl
+notefile_extent_state.json
 note_file_state*.json
 note_file_hits*.jsonl

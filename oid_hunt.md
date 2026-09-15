@@ -45,13 +45,17 @@ teacher opens the QR modal on one.
 - There is **no client request that mints an oid on demand** through any
   any-bearer endpoint found so far.
 
-**Correction / nuance (2026-09-15, Session 23):** the *student-side* read
-`GET stud-api/journal/topicPlans?sih&acid` returns a per-lesson `oid` for the
-**whole term, including future dates** — so plan-entry oids ARE pre-created.
-They are NOT the ids `generateQRdata` accepts (every one → `200 null`), which
-confirms the QR oid is a **separate attendance-session id**, or that the mint
-is additionally gated by *lesson currently in session*. `oid_lesson_probe.py`
-tests that second reading (see §4 channel 5).
+**Correction / nuance (2026-09-15, Session 23/24):** the *student-side* read
+`GET stud-api/journal/topicPlans?sih&acid` and the teacher-side
+`GET teach-sisi/api/journal/getStudentJournal?...&studentId=<priv_hash>` both
+return a per-lesson `oid` for the **whole term, including future dates** — so
+oids ARE pre-created at term start; the Session-22 "oid is created when
+attendance happens" model is superseded. And `generateQRdata` returns
+`200 null` for **real current-term oids too** (verified across every
+`priv_hash`, both groupid spaces, and a 30-oid sweep on a valid pair) — i.e.
+the **mint is disabled server-side**, not oid-gated. The hunt is therefore not
+a watch for an oid; it is a watch for the *feature to be redeployed*, like the
+404 write controller. See `details.md` Session 24 and `findings_apk.md` QR-20.
 
 ## 2. Why self-minting is impossible (live test, 2026-09-07)
 

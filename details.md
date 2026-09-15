@@ -1014,3 +1014,57 @@ reads), but the attendance-forgery gate is unchanged — no attendance-session o
 exists university-wide yet. Chain armed; `oid_lesson_probe.py` adds a timed
 channel that will catch a payload the moment a mint is time-gated rather than
 session-gated.
+
+### Session 24 — the teacher journal API is NOT teacher-gated: cross-student PII + journal IDOR (2026-09-15)
+**Trigger:** the Session 23 topicPlans oid didn't mint, so I went source-first into
+`teach_app.js` to find how the teacher app obtains an oid. That opened a bigger hole.
+
+1. **`GET teach-sisi/api/journal/getStudentJournal?priv_hash=<ANY>&acid=<n>&studentId=<STUDENT_PRIV_HASH>`
+   — IDOR (any student token).** Returns the target student's attendance journal
+   for course `acid`: `[{irtsConfigs, attendances:[{oid, ovalue, odate}], acId,
+   schedId, groupId, courseIndex, courseName, teacherPrivHash, teacherName,
+   studentCnt, time/room/…}]`. **The only key is `studentId`; `priv_hash` is
+   fully decorative** (own sih, a real teacher hash, an all-zero UUID, and even
+   the empty string all return the same bytes). `studentId` must be the target's
+   **priv_hash (v4 UUID)** — a numeric sid / cardNr / pub_hash → 500; a random
+   UUID → 500. `acid` selects the course; an acid the student isn't in → `200 []`.
+2. **`GET …/journal/getStudentDetail?priv_hash=<ANY>&acid&groupid&studentId=<STUDENT_PRIV_HASH>`
+   — IDOR (any student token).** Returns the target's full PII record:
+   `priv_hash, firstName, lastName, cardNr, programId/programName/programIndex,
+   acadLevel, programType, unitName, phoneNumber, numMailAddress,
+   curriculumYear, status, statusReason, scheds[]`. Also keyed by `studentId`
+   with `priv_hash` decorative; needs an `(acid, groupid)` pair the student is
+   actually in (any other pair → `null`).
+3. **Complete read primitive from one priv_hash** — brute-force the 1 644 known
+   2026/1 acids through `getStudentJournal` (empty `[]` = not enrolled, non-empty
+   = enrolled; first hit ≤ ~60 acids in practice, full scan ~1 644 requests).
+   The first hit yields `groupId`, then `getStudentDetail(acid, groupid, hash)`
+   yields the full PII; scanning all acids yields every course + attendance oid.
+   Tool: **`sisi_student_read.py`** (`--own` / `--hash` / `--file`, `--first-hit`,
+   `--json`, `--out`). Verified end-to-end on the user's own record.
+4. **Correction — `generateQRdata` is DISABLED, not oid-gated.** With real
+   current-term attendance oids now in hand (e.g. ICSI212 acid 181946 gid 530644
+   oid 6138178; ICSI265 acid 181953 gid 530727 oid 6139412), `generateQRdata`
+   returns **`200 null` for every one** — across `priv_hash` = own/teacher-pub/
+   teacher-priv/zero, both groupid spaces, and a 30-oid sweep on a valid pair.
+   So the blocker was never "no oid exists": the QR **mint** is off server-side,
+   exactly like the `qrAttendance` write path (404). The whole QR-attendance
+   feature is administratively disabled this term. (This supersedes the
+   oid_hunt §2 "no oid ⇒ no payload" reading: a real oid is still no payload.)
+5. **Attendance oids are pre-created per scheduled lesson** — the journal returns
+   16 dated entries per component (week 1 → week 16, `odate` 2026.09.04 …
+   2026.12.18) for every enrolled course, so "oid = created when attendance
+   happens" (Session 22) is also wrong: the oids exist from term start.
+6. **Related reads (no IDOR, for contrast):** `getGroupStudents`/`getGroupTeams`
+   are token-bound (empty for a student token at every groupId spaces tried,
+   incl. the journal's `groupId`); `getGroupCombinedScore`/`getGroupO1score`
+   return `[]`/500 (no roster). So the roster — the natural priv_hash source —
+   stays teacher-gated; the priv_hash remains the one missing input.
+7. **NoteFileAccess extent ticked up:** a live re-scan found valid fileIDs up to
+   **3182** (new 2026-autumn uploads), past the earlier "final 3..3113" claim —
+   the IDOR is live-growing, not frozen. Tool: `notefile_extent2.py`.
+
+**Status:** new HIGH-severity broken-access-control pair on the teacher journal
+API (cross-student PII + attendance journal by priv_hash, with a student token),
+plus a hard correction on the QR endgame (feature disabled, not data-gated).
+The priv_hash source is still the wall; everything behind it is now readable.
