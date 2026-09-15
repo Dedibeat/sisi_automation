@@ -169,16 +169,24 @@ The controller-deploy sentinel in `qr_term_watch.py` probes
 `qrAttendance`/`buildings`/`Attendance` on `stud-api` every ~7 min and prints a
 🎯 banner + writes `qr_controller_state.json` on any `404 → live` flip.
 
-## 8. Operations notes (learned 2026-09-07)
+## 8. Operations notes (learned 2026-09-07 / 2026-09-15)
 
+- **Re-arm after reboot**: the watchers are `setsid` processes, not services, so
+  a host reboot kills them. One command brings the whole grid back up (token
+  age check + restart + verify):
+  ```bash
+  ./arm_watchers.sh
+  ```
 - **Token**: `python3 refresh_auth.py` — browser-assisted silent SSO re-auth via
   the saved profile (`~/.sisi_browser`); gives ~8 h. All watchers self-heal by
   reloading `auth_data.json` on mtime change.
 - **Backgrounding**: use `setsid nohup python3 -u <script> > /tmp/<log> 2>&1 < /dev/null &`
-  — a bare `nohup … &` can die when the launching shell is torn down.
+  — a bare `nohup … &` can die when the launching shell is torn down, and a
+  reboot clears `/tmp` (old logs lost).
 - **pkill self-match**: `pkill -f group_oid_scanner` also matches the shell that
   runs the command (its own cmdline contains the pattern) and kills it before
-  the relaunch. Use the bracket trick: `pkill -f '[g]roup_oid_scanner'`.
+  the relaunch. Use the bracket trick: `pkill -f '[g]roup_oid_scanner'`
+  (`arm_watchers.sh` does this).
 - **Dispatcher auth**: `support3.../cache/cacheget` needs the Bearer header
   (401 without it) but accepts ANY bearer's token.
 

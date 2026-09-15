@@ -137,12 +137,23 @@ platform (own student account, Tor-ghosted traffic, no state changes). Start her
 All three reload `auth_data.json` on mtime change, so running
 `python3 refresh_auth.py` keeps them alive across token expiry.
 
+**After a reboot (or to confirm the watch is up), re-arm everything with one
+command:**
+
+```bash
+./arm_watchers.sh          # checks token age, restarts all three detached, verifies
+```
+
+The watchers do **not** survive a host reboot by themselves (they are `setsid`
+processes, not services) — run `arm_watchers.sh` after every reboot.
+
 ## Catalog tooling
 
 ```bash
 python3 acid_catalog_sweep.py    # resume/enumerate 2026/1 offerings (courseids 1..45000)
 python3 group_oid_scanner.py     # arm the oid watch
 python3 qr_term_watch.py         # arm the per-teacher watch + controller sentinel
+./arm_watchers.sh                # arm all three at once (recommended)
 ```
 
 Start commands durably: `setsid nohup python3 -u <script> > /tmp/<log> 2>&1 < /dev/null &`
