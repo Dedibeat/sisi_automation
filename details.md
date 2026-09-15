@@ -1158,3 +1158,17 @@ Negative results that matter (details in `findings_apk.md` QR-27):
 - 91 legacy module dirs → only the 7 known; 44 `sa/` page names → none.
 - All 7 `redis-get-student-news` authors probed against 18 acids → none is a
   student.
+
+### Session 25 addendum 3 — NoteFileAccess internals (QR-28)
+- `NoteFileAccess?fileID=` hands back `AccessFile?url=<46 lowercase a-z chars>`.
+  The token is a **record key**, not a path: one-character mutation → 404, and
+  every traversal shape (`../`, `..%2f`, `....//`, absolute paths, `C:\…`, `.`)
+  → 404 `"Тохирох файл олдсонгүй."`. No arbitrary file read.
+- The corpus is **real course material**: a 36-file sample was 22× PDF (full
+  documents up to the 2 MB cap), 10× octet-stream, 1× xlsx, plus a 435 KB JPEG
+  with EXIF. Every one retrievable with just a student Bearer.
+- **UUID-harvesting pivot built, negative on this sample:** 4 UUIDs embedded in
+  PDFs at fileIDs 1763/2003/2883 were each tested as `studentId` against 18
+  common acids through `getStudentJournal` — none is a student. The pivot is
+  reusable though: any UUID found in the corpus resolves to a student identity
+  in ≤18 requests.

@@ -823,3 +823,48 @@ Recorded so they are not re-probed. All live, all with a **student** Bearer:
 - **News authors are not students.** All 7 distinct `author` UUIDs from
   `redis-get-student-news` were tested against 18 common acids through
   `getStudentJournal`; none returned a journal (own hash sanity-checked OK).
+
+### QR-28 · NoteFileAccess — what the corpus actually is, and how the token behaves (2026-09-15)
+Resolving the QR-14 IDOR one level deeper.
+
+**The served token is a database key, not a path.** `NoteFileAccess?fileID=<n>`
+returns a signed-looking pointer:
+
+```json
+"https://phost.num.edu.mn/journal/AccessFile?url=qcfbermrzeoeceghujoatqqrmqcndulfihdjcfzb"
+```
+
+46 lowercase `[a-z]` characters. It is **tamper-evident and traversal-proof**:
+mutating one character → `404 "Тохирох файл олдсонгүй."`, and
+`url=web.config`, `../web.config`, `..%2fweb.config`, `....//web.config`,
+`/web.config`, `C:\Windows\win.ini`, `.`, `../` all 404 with the same body.
+So `url` indexes a file record — no path traversal, no signature forgery.
+
+**The corpus is real course material.** A 36-file sample across fileIDs 3..3123:
+
+| content-type | count | notes |
+|---|---|---|
+| `application/pdf` | 22 | full lecture material, up to the 2 MB cap |
+| `application/octet-stream` | 10 | binary (doc/xls/zip family) |
+| `application/vnd.openxmlformats…` | 1 | real `.xlsx` |
+| `image/jpeg` | (fileID 1113) | 435 KB JPEG **with EXIF** |
+
+So the ~2 770-file IDOR is not just metadata — every course file is retrievable
+in full, unauthenticated apart from a student Bearer.
+
+**UUID-harvesting pivot (negative here, technique is reusable).** Three sampled
+documents embedded UUIDs, which were extracted and tested as student hashes:
+
+| fileID | UUID(s) found |
+|---|---|
+| 1763 | `B375383E-E3DA-42F2-9E08-D94E37AF4351` |
+| 2003 | `03943401-9f5d-dd4e-ae2e-3e658c93265a`, `9bfac3e2-b912-4bd5-a359-7aba6d369f57` |
+| 2883 | `060FD6EA-B386-48A6-B65D-8D545F14F12F` |
+
+Each was run as `studentId` through `getStudentJournal` against 18 common acids
+(own-hash sanity check passed) — **none is a student**. They are document/system
+identifiers. The technique stands: any UUID recovered from the readable corpus
+can be resolved to a student identity in ≤18 requests, so a roster PDF with
+embedded student hashes would convert directly into PII. (Tooling:
+`notefile_sample.json`; the sample script streams only the first 256 KB per file
+to keep Tor load low.)
